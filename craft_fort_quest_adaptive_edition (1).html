@@ -1,0 +1,2262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Craft Fort Quest! — Adaptive Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FFFBF4;
+      --dot: #F1DFC8;
+      --lavender: #A78BFA;
+      --lavender-soft: #F3EEFF;
+      --coral: #FB7185;
+      --coral-soft: #FFF1F2;
+      --mint: #34D399;
+      --mint-soft: #ECFDF5;
+      --gold: #F59E0B;
+      --gold-soft: #FFFBEB;
+      --sky: #38BDF8;
+      --ink: #2B2D42;
+      --muted: #64748B;
+      --card: #FFFFFF;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--cream);
+      background-image: radial-gradient(var(--dot) 1.6px, transparent 1.6px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+      line-height: 1.42;
+    }
+
+    h1, h2, h3, h4, .font-display { font-family: 'Fredoka', 'Nunito', sans-serif; }
+    button { font-family: inherit; border: none; background: none; color: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.6; }
+    .hidden { display: none !important; }
+
+    /* Tactile 3D pastel craft buttons */
+    .btn-3d {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-weight: 800;
+      user-select: none;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 251, 244, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #F1DFC8;
+      padding: 10px 14px;
+    }
+    .hdr-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; text-align: left; }
+    .brand-title { font-family: 'Fredoka', sans-serif; font-size: 1.28rem; font-weight: 700; color: #7C3AED; line-height: 1.05; }
+    .brand-sub { font-size: 0.72rem; font-weight: 800; color: #DB2777; }
+    .hdr-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+    .pill-stars { background: #FEF3C7; border: 2px solid #FCD34D; color: #92400E; }
+    .pill-items { background: #FCE7F3; border: 2px solid #F9A8D4; color: #9D174D; }
+    .pill-cloud {
+      background: #ECFDF5;
+      border: 2px solid #A7F3D0;
+      color: #065F46;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      transition: all 0.2s ease;
+    }
+    .pill-cloud.saving { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+
+    .btn-hdr {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-bottom: 3px solid #CBD5E1;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #334155;
+    }
+    .btn-hdr:hover { background: #F8FAFC; }
+
+    /* Toast Banner */
+    #toast-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 80;
+      background: linear-gradient(135deg, #7C3AED, #EC4899);
+      color: #FFFFFF;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      box-shadow: 0 12px 30px rgba(124, 58, 237, 0.35);
+      border: 3px solid #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Main Nav Tabs */
+    .main-nav {
+      max-width: 1060px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .nav-tab {
+      flex: 1;
+      max-width: 260px;
+      min-height: 50px;
+      border-radius: 18px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      border: 2px solid #E2E8F0;
+      border-bottom: 4px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .nav-tab.active-quests {
+      background: linear-gradient(135deg, #8B5CF6, #EC4899);
+      color: #FFFFFF;
+      border-color: #7C3AED;
+      border-bottom-color: #6D28D9;
+      box-shadow: 0 6px 16px rgba(139, 92, 246, 0.28);
+    }
+    .nav-tab.active-fort {
+      background: linear-gradient(135deg, #10B981, #14B8A6);
+      color: #FFFFFF;
+      border-color: #059669;
+      border-bottom-color: #047857;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+
+    /* ==================== HUB VIEW ==================== */
+    .hero-card {
+      background: linear-gradient(135deg, #F59E0B 0%, #FB7185 52%, #A855F7 100%);
+      border-radius: 28px;
+      padding: 22px 20px;
+      text-align: center;
+      color: #FFFFFF;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 12px 30px rgba(244, 63, 94, 0.22);
+      margin-bottom: 22px;
+    }
+    .hero-card.all-mastered {
+      background: linear-gradient(135deg, #10B981 0%, #F59E0B 55%, #8B5CF6 100%);
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero-card h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); margin-bottom: 6px; text-shadow: 0 2px 8px rgba(0,0,0,0.14); }
+    .hero-card p { max-width: 610px; margin: 0 auto 15px; font-size: 0.95rem; font-weight: 700; color: #FFFBEB; }
+    .btn-hero {
+      background: #FFFFFF;
+      color: #9333EA;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.18rem;
+      padding: 13px 28px;
+      border-radius: 20px;
+      border-bottom: 5px solid #E9D5FF;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    }
+
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .station-card {
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 18px;
+      text-align: left;
+      border: 3px solid #E2E8F0;
+      border-bottom: 6px solid #CBD5E1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    .station-card:not(.is-mastered):hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.14);
+    }
+
+    /* UNMISTAKABLY GREYED-OUT & LOCKED MASTERED STATION */
+    .station-card.is-mastered {
+      background: #E2E8F0 !important;
+      border-color: #CBD5E1 !important;
+      border-bottom-color: #94A3B8 !important;
+      filter: grayscale(100%);
+      opacity: 0.72;
+      box-shadow: none !important;
+    }
+    .station-card.is-mastered .st-title,
+    .station-card.is-mastered .st-desc,
+    .station-card.is-mastered .st-foot {
+      color: #64748B !important;
+    }
+    .mastered-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #475569;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    /* Pulse highlight for remaining active stations when a mastered card is tapped */
+    @keyframes activePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.55); }
+      50% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(139, 92, 246, 0); }
+    }
+    .station-card.pulse-guide {
+      animation: activePulse 0.75s ease 2;
+    }
+
+    .st-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .st-icon { width: 52px; height: 52px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.7rem; }
+    .st-badge { font-size: 0.75rem; font-weight: 800; padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    .st-title { font-family: 'Fredoka', sans-serif; font-size: 1.24rem; margin-bottom: 3px; }
+    .st-desc { font-size: 0.84rem; color: var(--muted); font-weight: 700; }
+    .st-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    /* ==================== QUIZ VIEW ==================== */
+    .quiz-wrap { max-width: 760px; margin: 0 auto; }
+    .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .prog-wrap { flex: 1; min-width: 170px; }
+    .prog-meta { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #475569; margin-bottom: 4px; }
+    .prog-bar { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; padding: 2px; }
+    .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8B5CF6, #EC4899, #F59E0B); transition: width 0.35s ease; }
+
+    .q-card {
+      background: #FFFFFF;
+      border-radius: 28px;
+      padding: 22px;
+      border: 3px solid #F1DFC8;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+    .q-badges { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .q-station-pill { background: #F3EEFF; color: #6D28D9; padding: 5px 13px; border-radius: 999px; font-size: 0.84rem; font-weight: 800; }
+    .q-star-pill { background: #FEF3C7; color: #92400E; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+
+    .step-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #F5F3FF;
+      border: 2px solid #DDD6FE;
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+    .step-pill { font-size: 0.78rem; font-weight: 800; padding: 4px 11px; border-radius: 999px; background: #E2E8F0; color: #64748B; }
+    .step-pill.active { background: #7C3AED; color: #FFFFFF; }
+    .step-pill.done { background: #10B981; color: #FFFFFF; }
+
+    .pinned-clue {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ECFDF5;
+      border: 2px solid #6EE7B7;
+      color: #065F46;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      animation: popIn 0.25s ease;
+    }
+
+    .q-passage {
+      background: #FFFBF4;
+      border: 2px solid #FDE68A;
+      border-radius: 16px;
+      padding: 12px 15px;
+      margin-bottom: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .q-visual { display: flex; justify-content: center; margin-bottom: 14px; }
+    .q-text {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+      color: #1E293B;
+      margin-bottom: 14px;
+      line-height: 1.35;
+      white-space: pre-line;
+    }
+
+    .clue-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .btn-clue {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #FCD34D;
+      border-bottom: 4px solid #F59E0B;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      min-height: 42px;
+    }
+    .clue-box {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #78350F;
+      font-weight: 700;
+      font-size: 0.94rem;
+      animation: popIn 0.25s ease;
+    }
+
+    .choices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 560px) { .choices-grid { grid-template-columns: 1fr; } }
+
+    .choice-item {
+      display: flex;
+      align-items: stretch;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      background: #FFFFFF;
+      min-height: 58px;
+      overflow: hidden;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .choice-item:hover:not(.c-locked) { background: #F8FAFC; border-color: #A78BFA; }
+    .choice-btn { flex: 1; text-align: left; padding: 12px 14px; font-size: 1.04rem; font-weight: 800; color: #1E293B; }
+    .choice-x {
+      width: 44px;
+      flex-shrink: 0;
+      border-left: 1px solid #E2E8F0;
+      color: #94A3B8;
+      font-weight: 800;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .choice-x:hover { background: #FFF1F2; color: #E11D48; }
+    .c-crossed .c-lbl { text-decoration: line-through; opacity: 0.36; }
+    .c-crossed { background: #F1F5F9 !important; }
+    .c-correct { background: #10B981 !important; border-color: #059669 !important; }
+    .c-correct .choice-btn { color: #FFFFFF !important; }
+    .c-wrong { background: #F1F5F9 !important; opacity: 0.6; }
+    .c-wrong .choice-btn { text-decoration: line-through; color: #64748B; }
+
+    .feedback-bar {
+      background: #ECFDF5;
+      border: 2px solid #34D399;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: popIn 0.25s ease;
+    }
+    .btn-next {
+      background: #10B981;
+      color: #FFFFFF;
+      border-bottom: 4px solid #047857;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      padding: 12px 24px;
+    }
+
+    /* ==================== FORT BUILDER VIEW ==================== */
+    .fort-nudge {
+      background: linear-gradient(90deg, #8B5CF6, #EC4899);
+      color: #FFFFFF;
+      border-radius: 20px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.22);
+    }
+    .fort-toolbar {
+      background: #FFFFFF;
+      border: 2px solid #E9D5FF;
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .wall-swatches { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #FFFFFF; box-shadow: 0 0 0 2px #CBD5E1; }
+    .swatch.active { box-shadow: 0 0 0 3px #7C3AED; }
+
+    #fort-stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      border-radius: 26px;
+      border: 4px solid #D6B892;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.08);
+      margin-bottom: 14px;
+    }
+    @media (min-width: 640px) { #fort-stage { height: 440px; } }
+
+    .fort-placed {
+      position: absolute;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      transform-origin: center center;
+    }
+    .fort-placed:active { cursor: grabbing; }
+    .fort-placed.selected {
+      outline: 3px dashed #8B5CF6;
+      outline-offset: 4px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .tray-card { background: #FFFFFF; border: 2px solid #F1DFC8; border-radius: 24px; padding: 14px; }
+    .tray-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tray-tab { padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; background: #F1F5F9; color: #475569; }
+    .tray-tab.active { background: #7C3AED; color: #FFFFFF; }
+    .tray-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+    .tray-item {
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      border: 2px solid #E2E8F0;
+      border-bottom: 4px solid #CBD5E1;
+      background: #FFFBF4;
+    }
+    .tray-item.locked { background: #F1F5F9; opacity: 0.55; cursor: not-allowed; }
+    .tray-item-name { font-size: 0.7rem; font-weight: 800; color: #334155; line-height: 1.15; }
+
+    /* ==================== MODALS ==================== */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: #FFFFFF;
+      border-radius: 28px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 3px solid #F1DFC8;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
+      animation: popIn 0.25s ease;
+    }
+    .modal-hdr { padding: 16px 20px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .modal-close { width: 36px; height: 36px; border-radius: 50%; background: #F1F5F9; color: #475569; font-weight: 800; }
+    .modal-tabs { display: flex; gap: 6px; padding: 10px 18px 0; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; overflow-x: auto; }
+    .m-tab { padding: 8px 14px; font-size: 0.82rem; font-weight: 800; color: #64748B; border-radius: 12px 12px 0 0; border-bottom: 3px solid transparent; white-space: nowrap; }
+    .m-tab.active { background: #FFFFFF; color: #7C3AED; border-bottom-color: #7C3AED; }
+    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+
+    @keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 50% { transform: translateX(7px); } 75% { transform: translateX(-5px); } }
+    .animate-shake { animation: shake 0.36s ease; }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.1s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CHEERFUL TOAST BANNER -->
+  <div id="toast-banner"></div>
+
+  <!-- ==================== TOP HEADER ==================== -->
+  <header>
+    <div class="hdr-inner">
+      <button class="brand" onclick="switchMainView('quests')">
+        <span style="font-size:1.85rem;">🏰</span>
+        <div>
+          <div class="brand-title">Craft Fort Quest!</div>
+          <div class="brand-sub">Adaptive Edition • English &amp; Social Studies</div>
+        </div>
+      </button>
+
+      <div class="hdr-right">
+        <div class="pill pill-cloud" id="cloud-pill">☁️ Cloud Saved</div>
+        <div class="pill pill-stars"><span>⭐</span><span id="hdr-stars">0</span></div>
+        <div class="pill pill-items"><span>🎁</span><span id="hdr-items">2 / 29</span></div>
+        <button class="btn-hdr" id="btn-mute" onclick="toggleMute()" title="Toggle Sound">🔊</button>
+        <button class="btn-hdr" onclick="openParentModal()">👀 Parent Peek</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN VIEW TABS ==================== -->
+  <nav class="main-nav" id="main-nav">
+    <button class="nav-tab active-quests" id="tab-quests" onclick="switchMainView('quests')">🎯 Quests</button>
+    <button class="nav-tab" id="tab-fort" onclick="switchMainView('fort')">🏰 My Craft Fort</button>
+  </nav>
+
+  <main>
+
+    <!-- ==================== VIEW 1: QUESTS HUB ==================== -->
+    <section id="view-hub">
+      <div class="hero-card" id="hero-card">
+        <div class="hero-pill" id="hero-pill">✨ Adaptive Quest Ready</div>
+        <h2 id="hero-title">⭐ Super Star Adaptive Quest</h2>
+        <p id="hero-desc">Smart 5-question sprint that focuses on the skills you still need! Every 2 right answers unlocks a surprise Fort treasure!</p>
+        <button class="btn-3d btn-hero" id="btn-hero" onclick="startAdaptiveSprint()">🚀 Start Adaptive Quest!</button>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+        <h2 style="font-size:1.35rem;color:#334155;">🗺️ 6 Study Stations</h2>
+        <span style="font-size:0.82rem;font-weight:800;color:#64748B;">Earn 3 independent no-hint stars per skill to Master &amp; Lock a station!</span>
+      </div>
+
+      <div class="stations-grid" id="stations-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ARENA (ZERO SPOILERS!) ==================== -->
+    <section id="view-quiz" class="hidden quiz-wrap">
+      <div class="quiz-top">
+        <button class="btn-hdr" onclick="switchMainView('quests')">← Back to Quests</button>
+        <div class="prog-wrap">
+          <div class="prog-meta">
+            <span id="quiz-station-hdr">📖 Story Lab</span>
+            <span id="quiz-q-num">Question 1 of 5</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill" id="quiz-prog-fill" style="width:20%;"></div></div>
+        </div>
+      </div>
+
+      <div class="q-card" id="q-card">
+        <!-- STRICT ZERO-SPOILER TOP BADGE: ONLY BROAD STATION NAME! -->
+        <div class="q-badges">
+          <span class="q-station-pill" id="q-station-pill">📖 Story Lab</span>
+          <span class="q-star-pill" id="q-star-pill">First try = +2 ⭐</span>
+        </div>
+
+        <!-- Step-by-Step Helper Bar -->
+        <div id="step-bar" class="step-bar hidden"></div>
+        <div id="pinned-clue" class="pinned-clue hidden"></div>
+
+        <!-- Optional Passage -->
+        <div id="q-passage" class="q-passage hidden"></div>
+
+        <!-- Optional Map / SVG Graphic -->
+        <div id="q-visual" class="q-visual hidden"></div>
+
+        <!-- Question Text -->
+        <div id="q-text" class="q-text">Loading...</div>
+
+        <!-- Clue Button -->
+        <div class="clue-row">
+          <button class="btn-3d btn-clue" id="btn-clue" onclick="revealClue()">💡 Need a Clue?</button>
+        </div>
+
+        <!-- Clue Box -->
+        <div id="clue-box" class="clue-box hidden">
+          <span style="font-size:1.3rem;">💡</span>
+          <div style="flex:1;">
+            <div id="clue-text"></div>
+            <div id="clue-visual" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Choices -->
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <!-- Feedback Bar -->
+        <div id="feedback-bar" class="feedback-bar hidden">
+          <div>
+            <div id="fb-title" style="font-family:'Fredoka',sans-serif;font-size:1.15rem;color:#065F46;">Awesome!</div>
+            <div id="fb-sub" style="font-size:0.86rem;font-weight:700;color:#047857;"></div>
+          </div>
+          <button id="btn-next" class="btn-3d btn-next" onclick="handleNextClick()">Next →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MY CRAFT FORT BUILDER ==================== -->
+    <section id="view-fort" class="hidden">
+      <!-- Cheerful Nudge Back to Learning -->
+      <div class="fort-nudge">
+        <div style="font-weight:800;font-size:0.94rem;" id="fort-nudge-text">
+          🚀 Back to Quests — 6 Stations Left to Master!
+        </div>
+        <button class="btn-3d" style="background:#FFFFFF;color:#7C3AED;border-bottom:4px solid #E9D5FF;min-height:40px;padding:8px 16px;font-size:0.9rem;" onclick="switchMainView('quests')">
+          🎯 Back to Quests →
+        </button>
+      </div>
+
+      <!-- Fort Toolbar -->
+      <div class="fort-toolbar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:0.8rem;font-weight:800;color:#475569;">Wall Color:</span>
+          <div class="wall-swatches" id="wall-swatches"></div>
+        </div>
+
+        <div id="fort-item-tools" class="hidden" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button class="btn-hdr" onclick="modItem('scale', -0.15)" title="Smaller">➖</button>
+          <button class="btn-hdr" onclick="modItem('scale', 0.15)" title="Bigger">➕</button>
+          <button class="btn-hdr" onclick="modItem('rot', -15)" title="Tilt Left">↺</button>
+          <button class="btn-hdr" onclick="modItem('rot', 15)" title="Tilt Right">↻</button>
+          <button class="btn-hdr" onclick="modItem('flip', 1)" title="Flip">⇄</button>
+          <button class="btn-hdr" onclick="modItem('front', 1)" title="Bring to Front">⬆️</button>
+          <button class="btn-hdr" style="color:#E11D48;" onclick="removeSelectedItem()" title="Put back in Toy Box">🗑️</button>
+        </div>
+        <div id="fort-hint-lbl" style="font-size:0.8rem;font-weight:700;color:#64748B;">
+          👆 Tap any unlocked item below to place it, then drag it anywhere!
+        </div>
+      </div>
+
+      <!-- Interactive Fort Stage -->
+      <div id="fort-stage">
+        <svg id="fort-bg-svg" viewBox="0 0 900 440" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%;display:block;pointer-events:none;">
+          <rect id="wall-rect" x="0" y="0" width="900" height="330" fill="#F3EEFF"/>
+          <g fill="#FFFFFF" opacity="0.32">
+            <rect x="60" y="0" width="44" height="330"/><rect x="180" y="0" width="44" height="330"/>
+            <rect x="300" y="0" width="44" height="330"/><rect x="420" y="0" width="44" height="330"/>
+            <rect x="540" y="0" width="44" height="330"/><rect x="660" y="0" width="44" height="330"/>
+            <rect x="780" y="0" width="44" height="330"/>
+          </g>
+          <!-- Window -->
+          <rect x="665" y="34" width="136" height="118" rx="14" fill="#BAE6FD" stroke="#F59E0B" stroke-width="7"/>
+          <line x1="733" y1="34" x2="733" y2="152" stroke="#F59E0B" stroke-width="5"/>
+          <line x1="665" y1="93" x2="801" y2="93" stroke="#F59E0B" stroke-width="5"/>
+          <circle cx="766" cy="64" r="14" fill="#FDE047"/>
+          <!-- Wood Floor -->
+          <rect x="0" y="330" width="900" height="110" fill="#E6C9A2"/>
+          <line x1="0" y1="330" x2="900" y2="330" stroke="#C8A274" stroke-width="4"/>
+          <!-- Pastel Rug -->
+          <ellipse cx="450" cy="390" rx="285" ry="36" fill="#FBCFE8" stroke="#F472B6" stroke-width="4" stroke-dasharray="10 6"/>
+          <!-- Cardboard Fort Base -->
+          <rect x="145" y="160" width="155" height="182" rx="8" fill="#D4A373" stroke="#A97142" stroke-width="5"/>
+          <rect x="290" y="136" width="320" height="206" rx="10" fill="#E0B282" stroke="#A97142" stroke-width="5"/>
+          <rect x="600" y="160" width="155" height="182" rx="8" fill="#D4A373" stroke="#A97142" stroke-width="5"/>
+          <polygon points="280,136 450,74 620,136" fill="#C6925E" stroke="#A97142" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M 408 342 L 408 244 Q 450 216 492 244 L 492 342 Z" fill="#5C3D2E" stroke="#8C5A3C" stroke-width="5"/>
+          <rect x="280" y="190" width="24" height="11" rx="2" fill="#FDE68A" opacity="0.85" transform="rotate(-12 292 195)"/>
+          <rect x="594" y="210" width="24" height="11" rx="2" fill="#FDE68A" opacity="0.85" transform="rotate(12 606 215)"/>
+        </svg>
+        <div id="fort-layer" style="position:absolute;inset:0;"></div>
+      </div>
+
+      <!-- Collectible Toy Box -->
+      <div class="tray-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h3 style="font-size:1.18rem;color:#334155;">🧰 My Craft Fort Toy Box (<span id="tray-count">2 / 29</span>)</h3>
+          <button class="btn-hdr" style="color:#E11D48;" onclick="openClearFortConfirm()">🧹 Clear Room</button>
+        </div>
+        <div class="tray-tabs" id="tray-tabs"></div>
+        <div class="tray-grid" id="tray-grid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SURPRISE GIFT / SPRINT COMPLETE MODAL ==================== -->
+  <div id="surprise-modal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:460px;text-align:center;border-color:#F59E0B;">
+      <div class="modal-body" style="padding:26px 22px;">
+        <div style="font-size:3rem;margin-bottom:4px;" id="surp-emoji">🎉</div>
+        <h2 style="font-size:1.8rem;color:#7C3AED;" id="surp-title">Sprint Complete!</h2>
+        <p id="surp-stats" style="font-size:0.94rem;font-weight:800;color:#475569;margin:6px 0 14px;"></p>
+
+        <div id="surp-item-card" style="background:#FFFBEB;border:3px solid #FCD34D;border-radius:22px;padding:16px;margin-bottom:16px;">
+          <div id="surp-badge" style="font-size:0.78rem;font-weight:800;color:#B45309;text-transform:uppercase;margin-bottom:8px;">🎁 Surprise Gift Box Unlocked!</div>
+          <div id="surp-svg" style="width:94px;height:94px;margin:0 auto 8px;"></div>
+          <div id="surp-name" style="font-family:'Fredoka',sans-serif;font-size:1.25rem;color:#1E293B;"></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-3d" style="background:linear-gradient(90deg,#10B981,#14B8A6);color:#FFFFFF;border-bottom:4px solid #047857;font-family:'Fredoka',sans-serif;font-size:1.08rem;" onclick="goPlaceInFort()">
+            🏰 Place in My Fort!
+          </button>
+          <button class="btn-3d" style="background:linear-gradient(90deg,#8B5CF6,#EC4899);color:#FFFFFF;border-bottom:4px solid #7C3AED;font-family:'Fredoka',sans-serif;font-size:1.08rem;" onclick="closeSurpriseToHub()">
+            🎯 Back to Study Stations!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4-TAB PARENT PEEK MODAL ==================== -->
+  <div id="parent-modal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:850px;">
+      <div class="modal-hdr">
+        <div>
+          <h3 style="font-size:1.35rem;color:#1E293B;">👀 Parent Peek — Adaptive &amp; Cloud Sync</h3>
+          <p style="font-size:0.78rem;color:#64748B;font-weight:700;">Cloud sync, active study time, station locks, hints/missed log &amp; hands-on ideas.</p>
+        </div>
+        <button class="modal-close" onclick="closeParentModal()">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="m-tab active" id="ptab-time" onclick="switchPTab('time')">⏱️ Time &amp; Sync</button>
+        <button class="m-tab" id="ptab-mastery" onclick="switchPTab('mastery')">🎯 Mastery &amp; Controls</button>
+        <button class="m-tab" id="ptab-log" onclick="switchPTab('log')">💡 Hints &amp; Missed Log</button>
+        <button class="m-tab" id="ptab-handson" onclick="switchPTab('handson')">✋ Hands-On Ideas</button>
+      </div>
+      <div class="modal-body" id="parent-body"></div>
+      <div style="padding:12px 20px;background:#F8FAFC;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <button style="color:#E11D48;font-size:0.8rem;font-weight:800;text-decoration:underline;" onclick="openResetAllConfirm()">Reset All Progress</button>
+        <button class="btn-3d" style="background:#7C3AED;color:#FFFFFF;border-bottom:4px solid #5B21B6;min-height:40px;padding:8px 20px;" onclick="closeParentModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-bg hidden">
+    <div class="modal-box" style="max-width:380px;text-align:center;padding:24px;">
+      <div id="conf-icon" style="font-size:2.4rem;margin-bottom:6px;">🧹</div>
+      <h3 id="conf-title" style="margin-bottom:6px;">Are you sure?</h3>
+      <p id="conf-desc" style="font-size:0.88rem;color:#475569;font-weight:600;margin-bottom:18px;"></p>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button class="btn-3d" style="background:#F1F5F9;color:#334155;border-bottom:3px solid #CBD5E1;" onclick="closeConfirm()">Cancel</button>
+        <button id="conf-ok" class="btn-3d" style="background:#E11D48;color:#FFFFFF;border-bottom:3px solid #9F1239;">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. FIREBASE CLOUD PERSISTENCE + LOCALSTORAGE CACHE
+    // =========================================================================
+    const STORE_KEY = 'craft_fort_adaptive_cloud_v3';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'craft-fort-quest-adaptive';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let fbDb = null;
+    let fbAuth = null;
+    let currentUser = null;
+    let lastSavedStr = 'Not saved yet';
+    let saveTimer = null;
+
+    function setCloudPill(text, isSaving = false) {
+      const el = document.getElementById('cloud-pill');
+      if (!el) return;
+      el.textContent = text;
+      el.classList.toggle('saving', isSaving);
+    }
+
+    async function initFirebaseAndLoad() {
+      // 1. Instant load from localStorage cache first
+      loadLocalCache();
+      renderAllUI();
+
+      // 2. Connect Firebase Auth & Firestore if configured
+      if (!firebaseConfig) {
+        setCloudPill('☁️ Auto-Saved', false);
+        return;
+      }
+
+      try {
+        setCloudPill('☁️ Syncing...', true);
+        const app = initializeApp(firebaseConfig);
+        fbAuth = getAuth(app);
+        fbDb = getFirestore(app);
+
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(fbAuth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(fbAuth);
+          currentUser = cred.user;
+        }
+
+        if (currentUser) {
+          const ref = doc(fbDb, 'artifacts', appId, 'users', currentUser.uid, 'gameState', 'craftFortAdaptive');
+          const snap = await getDoc(ref);
+          if (snap.exists()) {
+            const cloudData = snap.data();
+            // Reconcile: prefer whichever has higher updatedAt (or more stars/attempts)
+            if ((cloudData.updatedAt || 0) > (state.updatedAt || 0)) {
+              state = { ...state, ...cloudData };
+              initConcepts();
+              try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+              renderAllUI();
+            } else if ((state.updatedAt || 0) > (cloudData.updatedAt || 0)) {
+              await pushToCloud();
+            }
+          } else {
+            await pushToCloud();
+          }
+          lastSavedStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          setCloudPill('☁️ Cloud Saved', false);
+        }
+      } catch (err) {
+        console.warn('Cloud sync fallback to local cache:', err);
+        setCloudPill('☁️ Saved Locally', false);
+      }
+    }
+
+    async function pushToCloud() {
+      if (!fbDb || !currentUser) {
+        lastSavedStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        setCloudPill('☁️ Auto-Saved', false);
+        return;
+      }
+      try {
+        setCloudPill('☁️ Saving...', true);
+        const ref = doc(fbDb, 'artifacts', appId, 'users', currentUser.uid, 'gameState', 'craftFortAdaptive');
+        await setDoc(ref, state, { merge: true });
+        lastSavedStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        setCloudPill('☁️ Cloud Saved', false);
+      } catch (err) {
+        console.warn('Cloud write error:', err);
+        setCloudPill('☁️ Saved Locally', false);
+      }
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTHESIZER
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function getAC() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(f, d = 0.16, t = 'triangle', v = 0.14, delay = 0) {
+      if (muted) return;
+      const ctx = getAC(); if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.exponentialRampToValueAtTime(v, now + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + d);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(now); o.stop(now + d + 0.03);
+    }
+    const SFX = {
+      pop: () => { tone(500, 0.07, 'sine', 0.1, 0); tone(700, 0.06, 'sine', 0.08, 0.03); },
+      correct: () => { tone(523.25, 0.14, 'triangle', 0.15, 0); tone(659.25, 0.14, 'triangle', 0.15, 0.08); tone(783.99, 0.24, 'triangle', 0.17, 0.16); },
+      wrong: () => { tone(250, 0.14, 'sine', 0.1, 0); tone(205, 0.18, 'sine', 0.1, 0.09); },
+      fanfare: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.24, 'triangle', 0.15, i * 0.1)); }
+    };
+    window.toggleMute = function () {
+      muted = !muted;
+      document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+      if (!muted) SFX.pop();
+    };
+
+    // =========================================================================
+    // 3. 6 FOCUSED STATIONS & 10 STUDY-GUIDE CONCEPTS
+    // =========================================================================
+    const STATIONS = [
+      { id: 'story_lab', name: '📖 Story Lab', desc: 'Story elements, setting, conflict, theme & genres!', bg: '#FFF1F2', border: '#FDA4AF', color: '#BE123C', concepts: ['story_elements', 'genres'] },
+      { id: 'reading_clues', name: '🔍 Reading Clues', desc: 'Detective inferences, author’s purpose & supporting details!', bg: '#FFFBEB', border: '#FCD34D', color: '#B45309', concepts: ['reading_skills'] },
+      { id: 'grammar_words', name: '✏️ Grammar & Words', desc: 'Capital letters, punctuation & parts of speech!', bg: '#F0F9FF', border: '#7DD3FC', color: '#0369A1', concepts: ['cap_punct', 'parts_speech'] },
+      { id: 'verbs_sentences', name: '⚡ Verbs & Sentences', desc: 'Past/present/future tenses & building strong sentences!', bg: '#ECFDF5', border: '#6EE7B7', color: '#047857', concepts: ['verb_tenses', 'sentence_struct'] },
+      { id: 'word_magic', name: '✨ Word Magic', desc: 'Creative comparisons & playful figurative language!', bg: '#F5F3FF', border: '#C4B5FD', color: '#6D28D9', concepts: ['figurative'] },
+      { id: 'map_community', name: '🗺️ Map & Community Explorer', desc: 'Map tools, directions & community rules!', bg: '#FDF2F8', border: '#F9A8D4', color: '#9D174D', concepts: ['map_skills', 'community_rules'] }
+    ];
+
+    const CONCEPTS = [
+      { id: 'story_elements', st: 'story_lab', name: 'Story Elements', handsOn: 'Barbie Story Director: Have her pick 2 dolls and act out a 1-minute scene—ask her to name the Setting, Conflict (problem), and Resolution!' },
+      { id: 'genres', st: 'story_lab', name: 'Genres (Fiction / Historical)', handsOn: 'Time-Machine Book Sort: Invent 2 quick pretend stories—one set today (Fiction) and one set in the 1800s with horse carriages (Historical Fiction)!' },
+      { id: 'reading_skills', st: 'reading_clues', name: 'Reading Skills (Inference & Purpose)', handsOn: 'Detective Charades: Mime putting on a leotard and chalking your hands—have her INFER what you are about to do using clues + what she knows!' },
+      { id: 'cap_punct', st: 'grammar_words', name: 'Capitalization & Punctuation', handsOn: 'Sticker Punctuation: Write 3 silly sentences on index cards without ending marks; let her stick a ".", "?", or "!" and highlight Proper Nouns!' },
+      { id: 'parts_speech', st: 'grammar_words', name: 'Parts of Speech', handsOn: 'Fashion Designer Adjectives: Hold up a doll outfit or craft item and name 3 Adjectives, a Possessive Noun ("Barbie’s dress"), and a Reflexive Pronoun ("myself").' },
+      { id: 'verb_tenses', st: 'verbs_sentences', name: 'Verb Tenses', handsOn: 'Gym Mat Action Verbs: Before she jumps say "will jump" (Future), while jumping "jumps" (Present), and right after "jumped" (Past)!' },
+      { id: 'sentence_struct', st: 'verbs_sentences', name: 'Sentence Structure', handsOn: 'Sentence Surgery with Paper Strips & Tape: Cut a compound sentence into two halves and let her tape them together with "and" or fix a silly Fragment!' },
+      { id: 'figurative', st: 'word_magic', name: 'Figurative Language', handsOn: 'Fashion Doll Word Magic: Make her doll speak in a silly exaggeration ("My bow is a million feet tall!") or a comparison ("This dress sparkles like stars!").' },
+      { id: 'map_skills', st: 'map_community', name: 'Map Skills & Directions', handsOn: 'Living Room Compass Walk: Tape N, S, E, W sticky notes on the four walls. Call out "Hop 3 steps North! Now spin to the opposite direction!"' },
+      { id: 'community_rules', st: 'map_community', name: 'Community Rules', handsOn: 'Craft Fort Rule Poster: Have her design 3 rules for her cardboard fort (like "Put scissors away safely") and explain how each rule keeps people safe & organized!' }
+    ];
+
+    // =========================================================================
+    // 4. STRICT ZERO-SPOILER MAP SVG GRAPHICS
+    // =========================================================================
+    // Unlabeled symbol box ("❓") — NEVER displays "Map Legend" or "Legend"
+    const SVG_UNLABELED_LEGEND = `
+      <svg viewBox="0 0 360 155" style="width:100%;max-width:360px;background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:6px;">
+        <rect x="8" y="8" width="205" height="139" rx="10" fill="#FEFCE8" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="58" y="54" font-size="24">🌲</text><text x="148" y="52" font-size="24">🏫</text>
+        <text x="102" y="116" font-size="24">🧁</text>
+        <rect x="224" y="8" width="128" height="139" rx="10" fill="#FFFFFF" stroke="#F59E0B" stroke-width="3" stroke-dasharray="6 4"/>
+        <text x="288" y="30" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="18" fill="#D97706">❓</text>
+        <text x="236" y="60" font-size="13" font-family="Nunito" font-weight="800" fill="#334155">🌲 = Park</text>
+        <text x="236" y="88" font-size="13" font-family="Nunito" font-weight="800" fill="#334155">🏫 = School</text>
+        <text x="236" y="116" font-size="13" font-family="Nunito" font-weight="800" fill="#334155">🧁 = Bakery</text>
+      </svg>
+    `;
+
+    // Unlabeled 4-point star ("❓") — NEVER displays "Compass Rose"
+    const SVG_UNLABELED_COMPASS = `
+      <svg viewBox="0 0 180 180" style="width:148px;height:148px;background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:6px;">
+        <circle cx="90" cy="90" r="52" fill="#FFFFFF" stroke="#10B981" stroke-width="3"/>
+        <polygon points="90,26 78,86 102,86" fill="#FB7185"/>
+        <polygon points="90,154 78,94 102,94" fill="#38BDF8"/>
+        <polygon points="154,90 94,78 94,102" fill="#FBBF24"/>
+        <polygon points="26,90 86,78 86,102" fill="#A78BFA"/>
+        <circle cx="90" cy="90" r="14" fill="#1E293B"/>
+        <text x="90" y="96" text-anchor="middle" font-size="15">❓</text>
+        <text x="90" y="20" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#E11D48">N</text>
+        <text x="90" y="174" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#0284C7">S</text>
+        <text x="167" y="96" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#D97706">E</text>
+        <text x="13" y="96" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#7C3AED">W</text>
+      </svg>
+    `;
+
+    // Neighborhood Navigation Mini-Map
+    const SVG_NAV_MAP = `
+      <svg viewBox="0 0 420 196" style="width:100%;max-width:420px;background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:6px;">
+        <rect x="8" y="8" width="266" height="180" rx="12" fill="#FEFCE8" stroke="#CBD5E1" stroke-width="2"/>
+        <line x1="141" y1="26" x2="141" y2="170" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+        <line x1="36" y1="98" x2="246" y2="98" stroke="#CBD5E1" stroke-width="14" stroke-linecap="round"/>
+        <text x="141" y="95" text-anchor="middle" font-size="22">🧁</text>
+        <text x="141" y="119" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#4C1D95">Bakery</text>
+        <text x="141" y="40" text-anchor="middle" font-size="22">🌲</text>
+        <text x="141" y="58" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#166534">Park</text>
+        <text x="228" y="95" text-anchor="middle" font-size="22">🎨</text>
+        <text x="228" y="119" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#0369A1">Craft Shop</text>
+        <text x="54" y="95" text-anchor="middle" font-size="22">🎹</text>
+        <text x="54" y="119" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#9D174D">Piano Studio</text>
+        <text x="141" y="162" text-anchor="middle" font-size="22">🤸‍♀️</text>
+        <text x="141" y="180" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="11" fill="#BE123C">Gym</text>
+
+        <rect x="284" y="8" width="128" height="180" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+        <text x="348" y="28" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#E11D48">N</text>
+        <text x="348" y="64" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#0284C7">S</text>
+        <text x="325" y="47" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#7C3AED">W</text>
+        <text x="371" y="47" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="13" fill="#D97706">E</text>
+        <line x1="348" y1="32" x2="348" y2="51" stroke="#64748B" stroke-width="2"/>
+        <line x1="337" y1="42" x2="359" y2="42" stroke="#64748B" stroke-width="2"/>
+        <line x1="294" y1="74" x2="402" y2="74" stroke="#E2E8F0" stroke-width="2"/>
+        <text x="296" y="96" font-size="12" font-family="Nunito" font-weight="700" fill="#334155">🌲 = Park</text>
+        <text x="296" y="116" font-size="12" font-family="Nunito" font-weight="700" fill="#334155">🧁 = Bakery</text>
+        <text x="296" y="136" font-size="12" font-family="Nunito" font-weight="700" fill="#334155">🎨 = Crafts</text>
+        <text x="296" y="156" font-size="12" font-family="Nunito" font-weight="700" fill="#334155">🎹 = Piano</text>
+        <text x="296" y="176" font-size="12" font-family="Nunito" font-weight="700" fill="#334155">🤸‍♀️ = Gym</text>
+      </svg>
+    `;
+
+    // =========================================================================
+    // 5. 64 UNIQUE 2ND-GRADE QUESTIONS (6+ PER CONCEPT, ZERO SPOILERS!)
+    // =========================================================================
+    const QUESTIONS = [
+      // --- 1. STORY ELEMENTS (7) ---
+      { id:'se1', c:'story_elements', q:'A story takes place in a sunny gymnastics gym on a Saturday morning. What story element is this?', ch:['Setting','Conflict','Theme','Resolution'], a:'Setting', hint:'Think about WHERE and WHEN the story happens!', p1:{ q:'Does "in a sunny gym on Saturday morning" tell us WHERE/WHEN, or a PROBLEM?', ch:['Where and when','A problem'], a:'Where and when', badge:'✅ Clue: Tells where & when!' } },
+      { id:'se2', c:'story_elements', q:'Maya practiced her cartwheel every single day until she finally landed it! Which word describes her character trait?', ch:['Determined','Gymnasium','Saturday','Cartwheel'], a:'Determined', hint:'A character trait describes what a person is like on the inside (kind, brave, or not giving up!).', p1:{ q:'Which choice describes Maya’s personality on the inside?', ch:['Not giving up','A day of the week'], a:'Not giving up', badge:'✅ Clue: Inside personality!' } },
+      { id:'se3', c:'story_elements', q:'Right before the fashion show, Lily’s doll dress tore in half! What part of the story is this?', ch:['Conflict','Setting','Sequence','Theme'], a:'Conflict', hint:'A ripped dress right before a show is the big PROBLEM in the story.', p1:{ q:'Is a ripped dress before a show a PROBLEM or a LESSON?', ch:['A problem','A lesson'], a:'A problem', badge:'✅ Clue: The big problem!' } },
+      { id:'se4', c:'story_elements', q:'At the end of the story, Lily sewed a sparkly pink ribbon over the tear and the show was a hit! What part of the story is this?', ch:['Resolution','Conflict','Setting','Character Trait'], a:'Resolution', hint:'This is how the problem gets SOLVED at the end.', p1:{ q:'Did Lily SOLVE the problem here?', ch:['Yes, she solved it!','No, it is the setting'], a:'Yes, she solved it!', badge:'✅ Clue: Problem solved!' } },
+      { id:'se5', c:'story_elements', q:'After reading a story about sharing art supplies, you learn: "Helping friends makes everyone happier." What is this lesson called?', ch:['Theme','Setting','Sequence','Conflict'], a:'Theme', hint:'The big lesson or message the author wants you to learn.', p1:{ q:'Is "Helping friends makes everyone happier" a LESSON or a PLACE?', ch:['A lesson/message','A place'], a:'A lesson/message', badge:'✅ Clue: The story’s lesson!' } },
+      { id:'se6', c:'story_elements', q:'First, Ava cut the fabric. Next, she pinned the pattern. Last, she sewed the skirt! Putting events in order is called:', ch:['Sequence','Theme','Conflict','Setting'], a:'Sequence', hint:'First, Next, Last shows the ORDER in which events happen.', p1:{ q:'What do the words First, Next, Last show?', ch:['The order of events','A character trait'], a:'The order of events', badge:'✅ Clue: Order of events!' } },
+      { id:'se7', c:'story_elements', q:'Even though she felt nervous, Clara walked onto the stage and played her piano song. Which character trait fits Clara?', ch:['Brave','Sleepy','Careless','Selfish'], a:'Brave', hint:'Doing something even when you feel nervous shows courage!' },
+
+      // --- 2. GENRES (6) ---
+      { id:'gn1', c:'genres', q:'A made-up story about a talking kitten who designs sparkly doll hats is what genre?', ch:['Fiction','Historical Fiction','Biography','Dictionary'], a:'Fiction', hint:'It is an imaginary story that is NOT set in real history.', p1:{ q:'Is this story set in the real past, or just a fun made-up world?', ch:['Just a fun made-up world','Set in the real past'], a:'Just a fun made-up world', badge:'✅ Clue: Made-up, not past!' } },
+      { id:'gn2', c:'genres', q:'An imaginary story about a 2nd grader traveling in a covered wagon during the 1800s pioneer days is what genre?', ch:['Historical Fiction','Poetry','Science Facts','Comic'], a:'Historical Fiction', hint:'It is an imaginary story that takes place in the PAST!', p1:{ q:'Does this made-up story take place in the real PAST?', ch:['Yes, in the 1800s past!','No, in outer space'], a:'Yes, in the 1800s past!', badge:'✅ Clue: Made-up + Past!' } },
+      { id:'gn3', c:'genres', q:'A made-up story about a girl living in Texas when the very first cars were invented is:', ch:['Historical Fiction','Fiction','Recipe','Map'], a:'Historical Fiction', hint:'Look for the clue about real history ("when the very first cars were invented")!' },
+      { id:'gn4', c:'genres', q:'Which book would be FICTION (not Historical Fiction)?', ch:['A made-up story about a flying unicorn','A made-up story about kids during the 1776 Revolution','A real photo book about dolphins','A true life story of Abraham Lincoln'], a:'A made-up story about a flying unicorn', hint:'Pick the imaginary story that is NOT set in real history!' },
+      { id:'gn5', c:'genres', q:'Which book is the BEST example of Historical Fiction?', ch:['A made-up boy helping build the first railroad in 1869','A dragon who opens a cupcake bakery','A true guide on how to sew a pillow','A real encyclopedia about planets'], a:'A made-up boy helping build the first railroad in 1869', hint:'Look for BOTH clues: a made-up character + a real time in the past!' },
+      { id:'gn6', c:'genres', q:'A pretend story about a girl sewing a quilt by candlelight in the year 1840 is:', ch:['Historical Fiction','Fantasy','Nonfiction','Poetry'], a:'Historical Fiction', hint:'Pretend story + the year 1840 (real past)!' },
+
+      // --- 3. READING SKILLS (6) ---
+      { id:'rs1', c:'reading_skills', passage:'Nisha put on her pink leotard, tied her hair in a neat bun, and dusted chalk on her hands.', q:'What can you INFER Nisha is about to do?', ch:['Practice gymnastics','Go swimming','Take a nap','Bake a cake'], a:'Practice gymnastics', hint:'Use the clues (leotard + chalk on hands) plus what you already know!', p1:{ q:'Where do people wear a leotard and put chalk on their hands?', ch:['Gymnastics','Swimming'], a:'Gymnastics', badge:'✅ Clue: Leotard + chalk!' } },
+      { id:'rs2', c:'reading_skills', q:'Using clues from the story AND what you already know to figure something out is called making an:', ch:['Inference','Exclamation','Sequence','Fragment'], a:'Inference', hint:'Reading between the lines like a detective!' },
+      { id:'rs3', c:'reading_skills', q:'An author writes a goofy story about a dog who plays the piano with his paws just to make kids giggle. What is the author’s purpose?', ch:['To entertain','To inform','To persuade','To measure'], a:'To entertain', hint:'Inform = teach facts, Persuade = convince you, Entertain = make you smile or enjoy a story!', p1:{ q:'Why did the author write a goofy story about a piano-playing dog?', ch:['To make kids laugh','To teach real science'], a:'To make kids laugh', badge:'✅ Clue: Written for fun!' } },
+      { id:'rs4', c:'reading_skills', q:'An author writes an article giving 5 reasons why every kid should try arts and crafts! What is the author’s purpose?', ch:['To persuade','To entertain','To inform','To confuse'], a:'To persuade', hint:'The author is trying to CONVINCE you to agree or try something!' },
+      { id:'rs5', c:'reading_skills', q:'An author writes a book explaining how caterpillars turn into butterflies with real facts. What is the author’s purpose?', ch:['To inform','To persuade','To entertain','To joke'], a:'To inform', hint:'Giving real facts to teach you something!' },
+      { id:'rs6', c:'reading_skills', passage:'Main Idea: Painting is a wonderful hobby.', q:'Which sentence is a SUPPORTING DETAIL that proves this idea?', ch:['You can mix colors to make beautiful pictures for your room.','My bicycle has two wheels.','Dogs love to chase tennis balls.','Tuesday comes after Monday.'], a:'You can mix colors to make beautiful pictures for your room.', hint:'Pick the sentence that explains or proves why PAINTING is wonderful!' },
+
+      // --- 4. CAPITALIZATION & PUNCTUATION (6) ---
+      { id:'cp1', c:'cap_punct', q:'Which sentence uses CAPITAL LETTERS correctly?', ch:['My friend Ava lives in Texas.','my friend ava lives in texas.','My friend ava lives in Texas.','My Friend Ava Lives In texas.'], a:'My friend Ava lives in Texas.', hint:'Capitalize the FIRST word of the sentence AND specific names (Ava, Texas)!', p1:{ q:'Which words MUST start with a capital letter?', ch:['First word, Ava, and Texas','Only the last word'], a:'First word, Ava, and Texas', badge:'✅ Clue: First word + Names!' } },
+      { id:'cp2', c:'cap_punct', q:'Which punctuation mark belongs at the end?\n"Where did I put my pink sewing scissors___"', ch:['? (question mark)','. (period)','! (exclamation point)'], a:'? (question mark)', hint:'This sentence is ASKING something ("Where...?").', p1:{ q:'Is this sentence ASKING something or TELLING something?', ch:['Asking a question','Telling a fact'], a:'Asking a question', badge:'✅ Clue: Asking!' } },
+      { id:'cp3', c:'cap_punct', q:'Which punctuation mark shows strong excitement?\n"I finally landed my cartwheel___"', ch:['! (exclamation point)','? (question mark)','. (period)'], a:'! (exclamation point)', hint:'Use this mark when someone is shouting with excitement!' },
+      { id:'cp4', c:'cap_punct', q:'Which sentence has the RIGHT ending mark?', ch:['My doll wears a sparkly dress.','My doll wears a sparkly dress?','Where is my piano book!','Can you help me sew.'], a:'My doll wears a sparkly dress.', hint:'A calm telling sentence ends with a period (.).' },
+      { id:'cp5', c:'cap_punct', q:'Which word needs a CAPITAL letter in this sentence?\n"We have gymnastics class on saturday."', ch:['saturday','gymnastics','class','have'], a:'saturday', hint:'Days of the week are specific names, so they always start with a capital letter!' },
+      { id:'cp6', c:'cap_punct', q:'Spot the sentence with ZERO capitalization or punctuation mistakes:', ch:['Did Maya visit Austin on Friday?','did Maya visit Austin on Friday?','Did maya visit Austin on friday?','Did Maya visit austin on Friday.'], a:'Did Maya visit Austin on Friday?', hint:'Check first word, person’s name, city name, day of the week, and ending mark!' },
+
+      // --- 5. PARTS OF SPEECH (7) ---
+      { id:'ps1', c:'parts_speech', q:'Which word is a PROPER NOUN (names a specific person, place, or thing)?', ch:['Texas','ribbon','piano','puppy'], a:'Texas', hint:'Look for the specific name that starts with a capital letter!', p1:{ q:'Which word names ONE specific place and starts with a capital letter?', ch:['Texas','ribbon'], a:'Texas', badge:'✅ Clue: Specific place!' } },
+      { id:'ps2', c:'parts_speech', q:'Which phrase shows OWNERSHIP using a possessive noun?', ch:["the dog's bone",'the dogs bone','the big bone','running fast'], a:"the dog's bone", hint:'Ownership uses an apostrophe + s (\'s)!' },
+      { id:'ps3', c:'parts_speech', q:'In "She sewed a sparkly dress," which word is an ADJECTIVE?', ch:['sparkly','sewed','dress','She'], a:'sparkly', hint:'An adjective is a describing word! Which word describes the dress?', p1:{ q:'Which word describes what the dress looks like?', ch:['sparkly','sewed'], a:'sparkly', badge:'✅ Clue: Describes the noun!' } },
+      { id:'ps4', c:'parts_speech', q:'Which PRONOUN can replace "Maya and Chloe" in this sentence?\n"___ built a cardboard castle!"', ch:['They','She','He','It'], a:'They', hint:'Maya and Chloe are TWO people—which word takes the place of two people?' },
+      { id:'ps5', c:'parts_speech', q:'Choose the word that refers back to the subject:\n"I painted this rainbow mural all by ___!"', ch:['myself','me','us','them'], a:'myself', hint:'Words that refer back to the subject end in "-self" or "-selves"!', p1:{ q:'Look at the subject "I". Which -self word matches "I"?', ch:['myself','ourselves'], a:'myself', badge:'✅ Clue: Matches "I"!' } },
+      { id:'ps6', c:'parts_speech', q:'In "Mia IS playing the piano," which word is the HELPING VERB?', ch:['is','playing','Mia','piano'], a:'is', hint:'Helping verbs (am, is, are, was, were) stand right in front of the main action verb!' },
+      { id:'ps7', c:'parts_speech', q:'In "We painted the banner all by ourselves," what kind of word is "ourselves"?', ch:['Reflexive Pronoun','Adjective','Proper Noun','Helping Verb'], a:'Reflexive Pronoun', hint:'Words ending in -self or -selves that point back to the subject!' },
+
+      // --- 6. VERB TENSES (6) ---
+      { id:'vt1', c:'verb_tenses', q:'Which sentence is in the PAST tense (already happened)?', ch:['Yesterday, Zoe jumped over the mat.','Right now, Zoe jumps over the mat.','Tomorrow, Zoe will jump over the mat.'], a:'Yesterday, Zoe jumped over the mat.', hint:'Look for the action that already happened—often ending in "-ed"!', p1:{ q:'Which clue word tells you it ALREADY happened?', ch:['Yesterday / -ed','Tomorrow / will'], a:'Yesterday / -ed', badge:'✅ Clue: Already happened!' } },
+      { id:'vt2', c:'verb_tenses', q:'Which sentence is in the FUTURE tense (will happen later)?', ch:['Tomorrow, I will sew a pink cape.','I sewed a pink cape yesterday.','I sew pink capes every day.'], a:'Tomorrow, I will sew a pink cape.', hint:'Look for the helping word "will" showing something that hasn’t happened yet!' },
+      { id:'vt3', c:'verb_tenses', q:'Which sentence is in the PRESENT tense (happening right now)?', ch:['Mia plays a song on the keyboard.','Mia played a song last night.','Mia will play a song next week.'], a:'Mia plays a song on the keyboard.', hint:'Present tense shows what happens NOW (no "-ed" and no "will")!' },
+      { id:'vt4', c:'verb_tenses', q:'Choose the PAST tense verb to finish the sentence:\n"Last night, we ___ our cardboard fort!"', ch:['painted','paint','will paint','paints'], a:'painted', hint:'"Last night" means it already happened—add "-ed"!' },
+      { id:'vt5', c:'verb_tenses', q:'Choose the FUTURE tense verb:\n"Next Saturday, Clara ___ in the recital."', ch:['will perform','performed','performs','performing'], a:'will perform', hint:'"Next Saturday" is in the future—use "will"!' },
+      { id:'vt6', c:'verb_tenses', q:'Which verb is in the PRESENT tense?', ch:['jumps','jumped','will jump'], a:'jumps', hint:'No "-ed" (past) and no "will" (future)!' },
+
+      // --- 7. SENTENCE STRUCTURE (7) ---
+      { id:'ss1', c:'sentence_struct', q:'Which one is a COMPLETE SENTENCE (has a full thought)?', ch:['The kitten slept on the gym mat.','On the pink gym mat.','Jumped super high.','My sparkly pink ribbon.'], a:'The kitten slept on the gym mat.', hint:'A complete sentence tells WHO/WHAT and WHAT THEY DID!', p1:{ q:'Does "On the pink gym mat" tell us WHO did something?', ch:['No, it is missing a part!','Yes, it is complete'], a:'No, it is missing a part!', badge:'✅ Clue: Needs WHO + ACTION!' } },
+      { id:'ss2', c:'sentence_struct', q:'"Running across the gymnastics floor." What kind of sentence error is this?', ch:['Fragment','Run-on','Compound Sentence','Complete Sentence'], a:'Fragment', hint:'It is an INCOMPLETE piece—it leaves you asking "WHO is running?"' },
+      { id:'ss3', c:'sentence_struct', q:'"I love crafts I made a paper crown." Two sentences smashed together with no joining word or period is a:', ch:['Run-on','Fragment','Prepositional Phrase','Adjective'], a:'Run-on', hint:'It keeps running right into the next sentence without stopping!', p1:{ q:'How many full thoughts are smashed together here?', ch:['Two thoughts smashed together','Only half a thought'], a:'Two thoughts smashed together', badge:'✅ Clue: Two thoughts smashed!' } },
+      { id:'ss4', c:'sentence_struct', q:'"Maya cut the cardboard, and Liam taped the roof." Two complete sentences joined with "and" is a:', ch:['Compound Sentence','Fragment','Run-on','Proper Noun'], a:'Compound Sentence', hint:'Two full sentences joined nicely with a comma and a word like "and"!' },
+      { id:'ss5', c:'sentence_struct', q:'In "The doll hid under the table," which part tells WHERE it happened?', ch:['under the table','The doll','doll hid','hid'], a:'under the table', hint:'Look for the phrase starting with a position word like under, on, in, or beside!' },
+      { id:'ss6', c:'sentence_struct', q:'In "We ate snacks before piano class," what is "before piano class"?', ch:['Prepositional Phrase','Run-on','Fragment','Compound Sentence'], a:'Prepositional Phrase', hint:'A phrase that shows WHERE or WHEN something happens!' },
+      { id:'ss7', c:'sentence_struct', q:'Which one is a FRAGMENT (incomplete)?', ch:['With shiny purple glitter.','She glued shiny purple glitter.','I love purple glitter!','The glitter fell on the rug.'], a:'With shiny purple glitter.', hint:'Find the one that is missing who did the action!' },
+
+      // --- 8. FIGURATIVE LANGUAGE (7 — STRICT ZERO SPOILERS!) ---
+      { id:'fl1', c:'figurative', q:'"Maya leaped across the mat as gracefully as a deer." What kind of comparison is this?', ch:['Simile','Metaphor','Personification','Hyperbole'], a:'Simile', hint:'Spot the magic clue word "as"! Which one compares two things using "like" or "as"?', p1:{ q:'First, spot the clue: Does this sentence use the word "like" or "as" to compare?', ch:['Yes! It uses "as"','No, it exaggerates'], a:'Yes! It uses "as"', badge:'✅ Clue: Uses "as" to compare!' } },
+      { id:'fl2', c:'figurative', q:'"The glitter on her doll’s gown shone like tiny stars." What kind of expression is this?', ch:['Simile','Metaphor','Personification','Hyperbole'], a:'Simile', hint:'Look for the clue word "like" comparing glitter to stars!' },
+      { id:'fl3', c:'figurative', q:'"Her bedroom was a rainbow art studio!" What kind of expression is this?', ch:['Metaphor','Simile','Personification','Hyperbole'], a:'Metaphor', hint:'It says her bedroom WAS an art studio—without using "like" or "as"!', p1:{ q:'Does it say one thing IS/WAS another thing (without "like" or "as")?', ch:['Yes, without like/as','No, it gives human actions'], a:'Yes, without like/as', badge:'✅ Clue: Says it IS something else!' } },
+      { id:'fl4', c:'figurative', q:'"The piano keys danced happily under her fingers." What kind of expression is this?', ch:['Personification','Simile','Metaphor','Hyperbole'], a:'Personification', hint:'Can piano keys really dance like a human? Giving human actions to nonhuman things!', p1:{ q:'Are piano keys doing a HUMAN action ("danced happily")?', ch:['Yes! A human action','No, it uses "like"'], a:'Yes! A human action', badge:'✅ Clue: Human action on a thing!' } },
+      { id:'fl5', c:'figurative', q:'"I have a MILLION dolls in my closet!" What kind of expression is this?', ch:['Hyperbole','Simile','Metaphor','Personification'], a:'Hyperbole', hint:'A MILLION dolls?! That is a super silly, extreme exaggeration!', p1:{ q:'Is "a MILLION dolls" an extreme exaggeration?', ch:['Yes, huge exaggeration!','No, it is a real fact'], a:'Yes, huge exaggeration!', badge:'✅ Clue: Extreme exaggeration!' } },
+      { id:'fl6', c:'figurative', q:'"The wind whispered secrets outside our cardboard fort." What kind of expression is this?', ch:['Personification','Simile','Metaphor','Hyperbole'], a:'Personification', hint:'Whispering is something a person does, given to the wind!' },
+      { id:'fl7', c:'figurative', q:'"My backpack weighs a ton today!" What kind of expression is this?', ch:['Hyperbole','Simile','Metaphor','Personification'], a:'Hyperbole', hint:'A ton is as heavy as a car—an extreme exaggeration!' },
+
+      // --- 9. MAP SKILLS & DIRECTIONS (7 — ZERO SPOILERS IN GRAPHICS!) ---
+      { id:'ms1', c:'map_skills', visual:'unlabeled_legend', q:'Look at the box marked "❓" on the right side of the map. What is this part of a map called?', ch:['Map Legend','Compass Rose','Map Title','Map Border'], a:'Map Legend', hint:'It explains what all the little picture symbols on the map stand for!', p1:{ q:'What is the job of the box marked "❓"?', ch:['Explains map symbols','Shows North and South'], a:'Explains map symbols', badge:'✅ Clue: Explains symbols!' } },
+      { id:'ms2', c:'map_skills', visual:'unlabeled_compass', q:'Look at the star-shaped tool marked "❓". What is this map feature called?', ch:['Compass Rose','Map Legend','Map Scale','Rule Book'], a:'Compass Rose', hint:'It shows directions (N, S, E, W) on a map and has a flower name in it!', p1:{ q:'What does this star tool show on a map?', ch:['Directions (N, S, E, W)','What symbols mean'], a:'Directions (N, S, E, W)', badge:'✅ Clue: Shows directions!' } },
+      { id:'ms3', c:'map_skills', q:'Which direction is the OPPOSITE of North?', ch:['South','East','West','Up'], a:'South', hint:'North points straight up—its opposite points straight down!', hintVisual:'unlabeled_compass', p1:{ q:'Think of a map: if North is at the TOP, where is its opposite?', ch:['At the bottom (South)','On the right (East)'], a:'At the bottom (South)', badge:'✅ Clue: Top ↔ Bottom!' } },
+      { id:'ms4', c:'map_skills', q:'Which direction is the OPPOSITE of East?', ch:['West','North','South','Right'], a:'West', hint:'East is to the right—its opposite is straight across to the left!', hintVisual:'unlabeled_compass', p1:{ q:'If East is on the RIGHT side, which side is opposite?', ch:['The left side (West)','The top (North)'], a:'The left side (West)', badge:'✅ Clue: Right ↔ Left!' } },
+      { id:'ms5', c:'map_skills', visual:'nav_map', q:'From the Bakery 🧁, which direction do you walk to reach the Park 🌲?', ch:['North','South','East','West'], a:'North', hint:'Find the Bakery in the middle, then look UP toward the Park!' },
+      { id:'ms6', c:'map_skills', visual:'nav_map', q:'From the Bakery 🧁, which direction do you walk to reach the Craft Shop 🎨?', ch:['East','West','North','South'], a:'East', hint:'Move from the Bakery to the RIGHT toward the Craft Shop!' },
+      { id:'ms7', c:'map_skills', visual:'nav_map', q:'From the Bakery 🧁, which direction do you walk to reach the Piano Studio 🎹?', ch:['West','East','North','South'], a:'West', hint:'Move from the Bakery to the LEFT toward the Piano Studio!' },
+
+      // --- 10. COMMUNITY RULES (6) ---
+      { id:'cr1', c:'community_rules', q:'Why do communities create RULES?', ch:['To keep people safe and organized','To stop kids from playing','To hide treasure maps','To make homework longer'], a:'To keep people safe and organized', hint:'Think about taking turns or stopping at a red light—rules keep everyone SAFE and organized!' },
+      { id:'cr2', c:'community_rules', q:'Which is the BEST example of a school rule that keeps people safe?', ch:['Walk in the hallway instead of running','Always wear pink on Tuesdays','Only draw with crayons','Never read fiction books'], a:'Walk in the hallway instead of running', hint:'Pick the rule that prevents accidents and keeps people safe!' },
+      { id:'cr3', c:'community_rules', q:'Why do drivers follow the rule to stop at a red traffic light?', ch:['So cars do not crash and people stay safe','So cars can race faster','Because red is a pretty color','To make trips take longer'], a:'So cars do not crash and people stay safe', hint:'Traffic rules protect everyone on the road!' },
+      { id:'cr4', c:'community_rules', q:'In art class, putting scissors back in the caddy after using them helps keep the room:', ch:['Safe and organized','Messy and loud','Dark and sleepy','Empty and boring'], a:'Safe and organized', hint:'Rules help a group stay both safe and organized!' },
+      { id:'cr5', c:'community_rules', q:'Taking turns on the gymnastics balance beam is a community rule because it:', ch:['Keeps everyone safe and fair','Makes the beam taller','Changes the color of the mat','Stops music from playing'], a:'Keeps everyone safe and fair', hint:'One person at a time prevents falls and is fair to everyone!' },
+      { id:'cr6', c:'community_rules', q:'What might happen in a neighborhood if there were NO rules at all?', ch:['People could get hurt and things would be chaotic','Everyone would instantly get ice cream','Maps would disappear','Books would write themselves'], a:'People could get hurt and things would be chaotic', hint:'Without rules, it is hard to stay safe and organized!' }
+    ];
+
+    // =========================================================================
+    // 6. 28 CUSTOM SVG COLLECTIBLES + GRAND MIDTERM CHAMPION TROPHY (29 TOTAL)
+    // =========================================================================
+    function mkSvg(body) {
+      return `<svg viewBox="0 0 80 80" style="width:100%;height:100%;display:block;">${body}</svg>`;
+    }
+
+    const FORT_ITEMS = [
+      // --- GYMNASTICS (7) ---
+      { id:'gym_mat', cat:'gym', name:'Star Gym Mat', svg: mkSvg('<rect x="8" y="34" width="64" height="28" rx="8" fill="#F472B6" stroke="#BE185D" stroke-width="3"/><rect x="14" y="40" width="52" height="16" rx="4" fill="#FBCFE8"/><polygon points="40,41 42,46 47,46 43,49 45,54 40,51 35,54 37,49 33,46 38,46" fill="#F59E0B"/>') },
+      { id:'gym_beam', cat:'gym', name:'Balance Beam', svg: mkSvg('<rect x="8" y="34" width="64" height="12" rx="5" fill="#FB7185" stroke="#BE123C" stroke-width="2.5"/><rect x="18" y="46" width="8" height="20" rx="2" fill="#94A3B8"/><rect x="54" y="46" width="8" height="20" rx="2" fill="#94A3B8"/><rect x="13" y="64" width="18" height="5" rx="2" fill="#64748B"/><rect x="49" y="64" width="18" height="5" rx="2" fill="#64748B"/>') },
+      { id:'gym_bar', cat:'gym', name:'Uneven Gym Bars', svg: mkSvg('<rect x="10" y="18" width="32" height="6" rx="3" fill="#F59E0B"/><rect x="38" y="30" width="32" height="6" rx="3" fill="#F59E0B"/><rect x="14" y="24" width="5" height="42" fill="#EC4899"/><rect x="36" y="24" width="5" height="42" fill="#EC4899"/><rect x="61" y="36" width="5" height="30" fill="#A855F7"/><rect x="8" y="63" width="64" height="6" rx="3" fill="#7C3AED"/>') },
+      { id:'gym_ribbon', cat:'gym', name:'Rainbow Ribbon Wand', svg: mkSvg('<line x1="18" y1="68" x2="36" y2="38" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/><path d="M36 38 C46 16, 68 22, 54 36 C42 48, 68 54, 62 66" fill="none" stroke="#EC4899" stroke-width="6" stroke-linecap="round"/><path d="M36 38 C46 16, 68 22, 54 36" fill="none" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>') },
+      { id:'gym_chalk', cat:'gym', name:'Gym Chalk Bowl', svg: mkSvg('<path d="M20 32 L60 32 L54 64 L26 64 Z" fill="#38BDF8" stroke="#0284C7" stroke-width="3"/><ellipse cx="40" cy="32" rx="20" ry="7" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/><circle cx="35" cy="29" r="5" fill="#F8FAFC"/><circle cx="45" cy="30" r="4" fill="#F1F5F9"/><text x="40" y="53" text-anchor="middle" font-size="11" font-family="Fredoka" font-weight="700" fill="#FFF">CHALK</text>') },
+      { id:'gym_trophy', cat:'gym', name:'Gold Gym Trophy', svg: mkSvg('<path d="M24 18 L56 18 L50 42 Q40 50 30 42 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5"/><path d="M24 22 Q12 24 16 36 Q20 40 28 36" fill="none" stroke="#F59E0B" stroke-width="3.5"/><path d="M56 22 Q68 24 64 36 Q60 40 52 36" fill="none" stroke="#F59E0B" stroke-width="3.5"/><rect x="36" y="45" width="8" height="14" fill="#F59E0B"/><rect x="24" y="58" width="32" height="10" rx="3" fill="#7C3AED"/>') },
+      { id:'gym_leotard', cat:'gym', name:'Sparkle Leotard Stand', svg: mkSvg('<line x1="40" y1="54" x2="40" y2="70" stroke="#64748B" stroke-width="3"/><line x1="28" y1="70" x2="52" y2="70" stroke="#64748B" stroke-width="3" stroke-linecap="round"/><path d="M26 20 L34 20 L36 28 L44 28 L46 20 L54 20 L50 48 L40 56 L30 48 Z" fill="#EC4899" stroke="#BE185D" stroke-width="2.5"/><polygon points="40,32 42,37 47,37 43,40 45,45 40,42 35,45 37,40 33,37 38,37" fill="#FEF08A"/>') },
+
+      // --- PIANO & MUSIC (6) ---
+      { id:'mus_piano', cat:'music', name:'Sparkle Pink Piano', svg: mkSvg('<rect x="14" y="16" width="52" height="48" rx="6" fill="#F472B6" stroke="#BE185D" stroke-width="3"/><rect x="18" y="42" width="44" height="12" rx="2" fill="#FFFFFF"/><rect x="24" y="42" width="4" height="7" fill="#1E293B"/><rect x="33" y="42" width="4" height="7" fill="#1E293B"/><rect x="44" y="42" width="4" height="7" fill="#1E293B"/><rect x="53" y="42" width="4" height="7" fill="#1E293B"/><text x="40" y="34" text-anchor="middle" font-size="14">✨🎵</text>') },
+      { id:'mus_stand', cat:'music', name:'Music Stand & Notes', svg: mkSvg('<rect x="20" y="14" width="40" height="26" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5"/><line x1="25" y1="22" x2="55" y2="22" stroke="#94A3B8" stroke-width="1.5"/><line x1="25" y1="28" x2="55" y2="28" stroke="#94A3B8" stroke-width="1.5"/><text x="40" y="34" text-anchor="middle" font-size="14">🎶</text><line x1="40" y1="40" x2="40" y2="66" stroke="#475569" stroke-width="4"/><line x1="26" y1="68" x2="54" y2="68" stroke="#475569" stroke-width="4" stroke-linecap="round"/>') },
+      { id:'mus_xylo', cat:'music', name:'Rainbow Xylophone', svg: mkSvg('<rect x="10" y="30" width="60" height="24" rx="6" fill="#312E81"/><rect x="14" y="24" width="8" height="36" rx="3" fill="#FB7185"/><rect x="24" y="26" width="8" height="32" rx="3" fill="#FBBF24"/><rect x="34" y="28" width="8" height="28" rx="3" fill="#34D399"/><rect x="44" y="30" width="8" height="24" rx="3" fill="#38BDF8"/><rect x="54" y="32" width="8" height="20" rx="3" fill="#A78BFA"/>') },
+      { id:'mus_phones', cat:'music', name:'Cozy Headphones', svg: mkSvg('<path d="M20 44 A20 20 0 0 1 60 44" fill="none" stroke="#A855F7" stroke-width="6" stroke-linecap="round"/><rect x="14" y="40" width="12" height="20" rx="6" fill="#F472B6"/><rect x="54" y="40" width="12" height="20" rx="6" fill="#F472B6"/>') },
+      { id:'mus_banner', cat:'music', name:'Musical Note Banner', svg: mkSvg('<path d="M8 22 Q40 42 72 22" fill="none" stroke="#94A3B8" stroke-width="2.5"/><polygon points="14,26 26,30 20,44" fill="#FB7185"/><polygon points="34,32 46,32 40,48" fill="#FBBF24"/><polygon points="54,30 66,26 60,44" fill="#38BDF8"/><text x="40" y="64" text-anchor="middle" font-size="16">🎵🎶</text>') },
+      { id:'mus_metro', cat:'music', name:'Cute Metronome', svg: mkSvg('<polygon points="24,66 56,66 46,18 34,18" fill="#C084FC" stroke="#7E22CE" stroke-width="2.5" stroke-linejoin="round"/><line x1="40" y1="60" x2="54" y2="26" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/><circle cx="51" cy="34" r="4" fill="#EC4899"/>') },
+
+      // --- BARBIE DOLLS & FASHION/SEWING (8) ---
+      { id:'fash_doll', cat:'fashion', name:'Fashion Doll Display', svg: mkSvg('<circle cx="40" cy="20" r="9" fill="#FDE68A" stroke="#F59E0B" stroke-width="2"/><path d="M31 18 Q40 8 49 18 Q52 28 47 32 L33 32 Q28 28 31 18 Z" fill="#FBBF24" opacity="0.55"/><path d="M34 30 L46 30 L56 64 L24 64 Z" fill="#EC4899" stroke="#BE185D" stroke-width="2.5"/><polygon points="40,38 42,43 47,43 43,46 45,51 40,48 35,51 37,46 33,43 38,43" fill="#FEF08A"/>') },
+      { id:'fash_sew', cat:'fashion', name:'Pastel Sewing Machine', svg: mkSvg('<rect x="14" y="54" width="52" height="12" rx="4" fill="#F472B6" stroke="#BE185D" stroke-width="2.5"/><path d="M52 54 L52 24 L22 24 L22 40 L34 40 L34 34 L42 34 L42 54 Z" fill="#FBCFE8" stroke="#BE185D" stroke-width="2.5"/><line x1="26" y1="40" x2="26" y2="52" stroke="#475569" stroke-width="2.5"/><circle cx="58" cy="34" r="5" fill="#FDE047"/>') },
+      { id:'fash_mannequin', cat:'fashion', name:'Dressmaker Mannequin', svg: mkSvg('<circle cx="40" cy="14" r="4" fill="#F59E0B"/><path d="M32 22 L48 22 L45 38 L35 38 Z" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2"/><path d="M34 38 L46 38 L58 56 Q40 62 22 56 Z" fill="#C084FC" stroke="#7C3AED" stroke-width="2"/><line x1="40" y1="58" x2="40" y2="70" stroke="#64748B" stroke-width="3"/><line x1="30" y1="70" x2="50" y2="70" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>') },
+      { id:'fash_fabric', cat:'fashion', name:'Fabric & Thread Spools', svg: mkSvg('<rect x="14" y="34" width="22" height="30" rx="5" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/><rect x="42" y="24" width="20" height="40" rx="5" fill="#F472B6" stroke="#BE185D" stroke-width="2"/><rect x="40" y="20" width="24" height="5" rx="2" fill="#FDE68A"/><rect x="40" y="62" width="24" height="5" rx="2" fill="#FDE68A"/>') },
+      { id:'fash_sketch', cat:'fashion', name:'Fashion Sketchbook', svg: mkSvg('<rect x="18" y="16" width="40" height="50" rx="5" fill="#FFFFFF" stroke="#8B5CF6" stroke-width="3"/><path d="M38 28 L44 48 L32 48 Z" fill="#F472B6"/><line x1="56" y1="24" x2="68" y2="54" stroke="#F59E0B" stroke-width="5" stroke-linecap="round"/>') },
+      { id:'fash_closet', cat:'fashion', name:'Sparkly Doll Wardrobe', svg: mkSvg('<rect x="16" y="14" width="48" height="54" rx="6" fill="#F9A8D4" stroke="#DB2777" stroke-width="3"/><line x1="40" y1="14" x2="40" y2="68" stroke="#DB2777" stroke-width="2.5"/><circle cx="34" cy="42" r="3" fill="#FEF08A"/><circle cx="46" cy="42" r="3" fill="#FEF08A"/>') },
+      { id:'fash_pin', cat:'fashion', name:'Pin Cushion & Scissors', svg: mkSvg('<circle cx="36" cy="48" r="16" fill="#FB7185" stroke="#BE123C" stroke-width="2.5"/><line x1="28" y1="36" x2="22" y2="22" stroke="#64748B" stroke-width="2.5"/><circle cx="22" cy="22" r="3.5" fill="#38BDF8"/><line x1="44" y1="36" x2="50" y2="22" stroke="#64748B" stroke-width="2.5"/><circle cx="50" cy="22" r="3.5" fill="#FDE047"/>') },
+      { id:'fash_sofa', cat:'fashion', name:'Velvet Dollhouse Sofa', svg: mkSvg('<rect x="12" y="34" width="56" height="24" rx="8" fill="#C084FC" stroke="#7E22CE" stroke-width="2.5"/><rect x="10" y="42" width="10" height="20" rx="4" fill="#A855F7"/><rect x="60" y="42" width="10" height="20" rx="4" fill="#A855F7"/><rect x="18" y="46" width="44" height="12" rx="4" fill="#E9D5FF"/>') },
+
+      // --- ARTS & CRAFTS (7) ---
+      { id:'art_lights', cat:'crafts', name:'Fort Fairy Lights', svg: mkSvg('<path d="M8 26 Q40 48 72 26" fill="none" stroke="#94A3B8" stroke-width="2.5"/><circle cx="20" cy="34" r="7" fill="#FDE047"/><circle cx="40" cy="40" r="7" fill="#FB7185"/><circle cx="60" cy="34" r="7" fill="#34D399"/>') },
+      { id:'art_palette', cat:'crafts', name:'Paint Palette & Brush', svg: mkSvg('<ellipse cx="40" cy="42" rx="26" ry="20" fill="#FDE68A" stroke="#D97706" stroke-width="2.5"/><circle cx="28" cy="36" r="5" fill="#FB7185"/><circle cx="40" cy="30" r="5" fill="#38BDF8"/><circle cx="52" cy="36" r="5" fill="#34D399"/><circle cx="48" cy="49" r="5" fill="#A855F7"/><circle cx="28" cy="48" r="4" fill="#FFFFFF"/>') },
+      { id:'art_caddy', cat:'crafts', name:'Glitter & Washi Caddy', svg: mkSvg('<rect x="16" y="34" width="48" height="32" rx="6" fill="#2DD4BF" stroke="#0F766E" stroke-width="2.5"/><rect x="24" y="18" width="10" height="18" rx="3" fill="#EC4899"/><rect x="37" y="14" width="10" height="22" rx="3" fill="#FBBF24"/><rect x="50" y="20" width="10" height="16" rx="3" fill="#A855F7"/>') },
+      { id:'art_cranes', cat:'crafts', name:'Origami Cranes', svg: mkSvg('<line x1="16" y1="18" x2="64" y2="18" stroke="#D97706" stroke-width="3.5"/><line x1="26" y1="18" x2="26" y2="40" stroke="#94A3B8" stroke-width="2"/><line x1="54" y1="18" x2="54" y2="48" stroke="#94A3B8" stroke-width="2"/><polygon points="16,44 26,34 36,42 26,48" fill="#FB7185"/><polygon points="44,52 54,42 64,50 54,56" fill="#38BDF8"/>') },
+      { id:'art_robot', cat:'crafts', name:'Cardboard Robot Buddy', svg: mkSvg('<rect x="22" y="18" width="36" height="24" rx="5" fill="#D4A373" stroke="#92400E" stroke-width="2.5"/><circle cx="32" cy="30" r="4" fill="#38BDF8"/><circle cx="48" cy="30" r="4" fill="#38BDF8"/><rect x="18" y="44" width="44" height="24" rx="5" fill="#E0B282" stroke="#92400E" stroke-width="2.5"/><rect x="32" y="52" width="16" height="8" rx="2" fill="#FDE047"/>') },
+      { id:'art_crayons', cat:'crafts', name:'Rainbow Crayon Jar', svg: mkSvg('<rect x="22" y="34" width="36" height="34" rx="8" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5"/><rect x="26" y="16" width="7" height="20" rx="2" fill="#FB7185"/><rect x="36" y="14" width="7" height="22" rx="2" fill="#FBBF24"/><rect x="46" y="18" width="7" height="18" rx="2" fill="#34D399"/>') },
+      { id:'art_pompom', cat:'crafts', name:'Pom-Pom Garland', svg: mkSvg('<path d="M10 38 Q40 54 70 38" fill="none" stroke="#94A3B8" stroke-width="2.5"/><circle cx="16" cy="40" r="7" fill="#FB7185"/><circle cx="32" cy="46" r="7" fill="#FBBF24"/><circle cx="48" cy="46" r="7" fill="#34D399"/><circle cx="64" cy="40" r="7" fill="#C084FC"/>') },
+
+      // --- SPECIAL GRAND CHAMPION TROPHY (29th item) ---
+      { id:'grand_trophy', cat:'crafts', special:true, name:'🏆 Grand Midterm Champion Trophy', svg: mkSvg('<path d="M20 14 L60 14 L52 44 Q40 54 28 44 Z" fill="#FDE047" stroke="#B45309" stroke-width="3"/><polygon points="40,21 43,29 51,29 45,34 47,42 40,37 33,42 35,34 29,29 37,29" fill="#F59E0B"/><rect x="35" y="48" width="10" height="12" fill="#F59E0B"/><rect x="20" y="60" width="40" height="12" rx="4" fill="#7C3AED"/><text x="40" y="69" text-anchor="middle" font-size="8" font-family="Fredoka" font-weight="700" fill="#FEF08A">CHAMPION</text>') }
+    ];
+
+    const WALL_THEMES = [
+      { id: 'lavender', name: 'Lavender Dream', wall: '#F3EEFF' },
+      { id: 'sunny', name: 'Sunny Studio', wall: '#FEF9C3' },
+      { id: 'mint', name: 'Mint Pastel', wall: '#ECFDF5' },
+      { id: 'cardboard', name: 'Cozy Cardboard', wall: '#FDEBD0' }
+    ];
+
+    // =========================================================================
+    // 7. STATE, SESSION TRACKING & SAVE PIPELINE
+    // =========================================================================
+    let state = {
+      updatedAt: 0,
+      stars: 0,
+      rightTowardGift: 0,
+      sprintsCompleted: 0,
+      unlockAllPreview: false,
+      wallTheme: 'lavender',
+      unlockedItems: ['gym_mat', 'fash_doll'],
+      fortPlacements: [],
+      concepts: {},
+      historyLog: [],
+      sessions: [],
+      allTimeSec: 0
+    };
+
+    let session = {
+      date: new Date().toLocaleDateString(),
+      startClock: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      activeSec: 0,
+      qs: 0,
+      indep: 0,
+      hints: 0,
+      lastAct: Date.now()
+    };
+
+    function bumpActivity() { session.lastAct = Date.now(); }
+    ['pointerdown', 'keydown', 'touchstart'].forEach(e => window.addEventListener(e, bumpActivity, { passive: true }));
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && (Date.now() - session.lastAct) < 90000) {
+        session.activeSec += 1;
+        state.allTimeSec += 1;
+        if (session.activeSec % 20 === 0) saveState(false);
+      }
+    }, 1000);
+
+    // Gentle beforeunload warning ONLY when actively in a sprint
+    window.addEventListener('beforeunload', (e) => {
+      if (currentView === 'quiz') {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    function initConcepts() {
+      CONCEPTS.forEach(c => {
+        if (!state.concepts[c.id]) {
+          state.concepts[c.id] = {
+            indep: 0,
+            mastered: false,
+            weight: 3,
+            stepMode: false,
+            cleanStepStreak: 0,
+            totalAttempts: 0,
+            firstTryWins: 0,
+            missed: 0,
+            hints: 0
+          };
+        }
+      });
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+      initConcepts();
+    }
+
+    function saveState(refreshUI = true) {
+      state.updatedAt = Date.now();
+      const nowClock = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const entry = {
+        date: session.date,
+        start: session.startClock,
+        end: nowClock,
+        sec: session.activeSec,
+        qs: session.qs,
+        indep: session.indep,
+        hints: session.hints,
+        _id: session.date + '_' + session.startClock
+      };
+      const i = state.sessions.findIndex(x => x._id === entry._id);
+      if (i >= 0) state.sessions[i] = entry;
+      else if (session.activeSec >= 5 || session.qs > 0) state.sessions.unshift(entry);
+      if (state.sessions.length > 30) state.sessions.pop();
+
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => pushToCloud(), 400);
+
+      if (refreshUI) renderAllUI();
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    // =========================================================================
+    // 8. TOAST, MASTERED HELPERS & HUB RENDERING
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast-banner');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    function isStationMastered(st) {
+      return st.concepts.every(cid => state.concepts[cid].mastered);
+    }
+
+    function countMasteredStations() {
+      return STATIONS.filter(isStationMastered).length;
+    }
+
+    function getUnlockedCount() {
+      return state.unlockAllPreview ? FORT_ITEMS.length : state.unlockedItems.length;
+    }
+
+    function renderAllUI() {
+      document.getElementById('hdr-stars').textContent = state.stars;
+      document.getElementById('hdr-items').textContent = `${getUnlockedCount()} / ${FORT_ITEMS.length}`;
+      renderHub();
+      if (currentView === 'fort') renderFortView();
+    }
+
+    function renderHub() {
+      const mStations = countMasteredStations();
+      const allDone = mStations === STATIONS.length;
+      const heroCard = document.getElementById('hero-card');
+      heroCard.classList.toggle('all-mastered', allDone);
+
+      document.getElementById('hero-pill').textContent = allDone
+        ? '🏆 ALL 6 STATIONS MASTERED!'
+        : `✨ ${mStations} / 6 Stations Mastered`;
+      document.getElementById('hero-title').textContent = allDone
+        ? '🏆 Grand Midterm Champion!'
+        : '⭐ Super Star Adaptive Quest';
+      document.getElementById('hero-desc').textContent = allDone
+        ? 'You mastered EVERY single station and unlocked the Grand Midterm Champion Trophy in your Craft Fort!'
+        : 'Smart 5-question sprint that focuses on the skills you still need! Every 2 right answers unlocks a surprise Fort treasure!';
+
+      const heroBtn = document.getElementById('btn-hero');
+      if (allDone) {
+        heroBtn.textContent = '🏰 Visit My Champion Craft Fort!';
+        heroBtn.onclick = () => switchMainView('fort');
+      } else {
+        heroBtn.textContent = '🚀 Start Adaptive Quest!';
+        heroBtn.onclick = () => startAdaptiveSprint();
+      }
+
+      const grid = document.getElementById('stations-grid');
+      grid.innerHTML = '';
+
+      STATIONS.forEach(st => {
+        const mastered = isStationMastered(st);
+        const totalNeeded = st.concepts.length * 3;
+        const earned = st.concepts.reduce((sum, cid) => sum + state.concepts[cid].indep, 0);
+
+        const card = document.createElement('button');
+        card.className = `station-card ${mastered ? 'is-mastered' : ''}`;
+        card.dataset.stationId = st.id;
+        card.style.borderColor = mastered ? '#CBD5E1' : st.border;
+
+        card.onclick = () => {
+          if (mastered) {
+            SFX.pop();
+            showToast(`You already mastered ${st.name}! 🎉 Pick a bright glowing station to unlock more fort treasures!`);
+            // Gently pulse remaining unmastered stations
+            document.querySelectorAll('.station-card:not(.is-mastered)').forEach(el => {
+              el.classList.remove('pulse-guide');
+              void el.offsetWidth;
+              el.classList.add('pulse-guide');
+            });
+            return;
+          }
+          startStationSprint(st.id);
+        };
+
+        card.innerHTML = `
+          <div class="st-head">
+            <div class="st-icon" style="background:${st.bg};">${st.name.split(' ')[0]}</div>
+            ${mastered
+              ? `<span class="mastered-stamp">🔒 ✅ MASTERED</span>`
+              : `<span class="st-badge" style="background:${st.bg};color:${st.color};">${earned} / ${totalNeeded} Stars ⭐</span>`}
+          </div>
+          <div>
+            <div class="st-title" style="color:${st.color};">${st.name.slice(st.name.indexOf(' ') + 1)}</div>
+            <div class="st-desc">${st.desc}</div>
+          </div>
+          <div class="st-foot">
+            <span style="color:#64748B;">${mastered ? 'Completed & Locked' : 'Ready to Play!'}</span>
+            <span style="color:${st.color};">${mastered ? 'Done ✓' : 'Play →'}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 9. VIEW SWITCHING & ADAPTIVE QUIZ ENGINE
+    // =========================================================================
+    let currentView = 'hub';
+
+    window.switchMainView = function (tab) {
+      SFX.pop();
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-fort').classList.add('hidden');
+      document.getElementById('main-nav').classList.remove('hidden');
+
+      const tQ = document.getElementById('tab-quests');
+      const tF = document.getElementById('tab-fort');
+      tQ.className = 'nav-tab';
+      tF.className = 'nav-tab';
+
+      if (tab === 'fort') {
+        currentView = 'fort';
+        tF.classList.add('active-fort');
+        document.getElementById('view-fort').classList.remove('hidden');
+        renderFortView();
+      } else {
+        currentView = 'hub';
+        tQ.classList.add('active-quests');
+        document.getElementById('view-hub').classList.remove('hidden');
+        renderHub();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    let sprint = { mode: 'adaptive', queue: [], idx: 0, starsEarned: 0, indepCount: 0, unlockedItem: null, stationJustMastered: null };
+    let qCtx = { q: null, inStep1: false, pinnedBadge: '', usedHint: false, missedOnce: false };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickWeightedUnmastered(allowedIds) {
+      const pool = allowedIds.filter(id => !state.concepts[id].mastered);
+      if (pool.length === 0) return null;
+      const sum = pool.reduce((acc, id) => acc + Math.max(1, state.concepts[id].weight), 0);
+      let r = Math.random() * sum;
+      for (const id of pool) {
+        r -= Math.max(1, state.concepts[id].weight);
+        if (r <= 0) return id;
+      }
+      return pool[0];
+    }
+
+    function pickQuestion(conceptId, usedIds) {
+      const cs = state.concepts[conceptId];
+      let pool = QUESTIONS.filter(q => q.c === conceptId && !usedIds.includes(q.id));
+      if (pool.length === 0) pool = QUESTIONS.filter(q => q.c === conceptId);
+      if (cs.stepMode) {
+        const stepped = pool.filter(q => q.p1);
+        if (stepped.length > 0) pool = stepped;
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    window.startAdaptiveSprint = function () {
+      SFX.pop();
+      const unmasteredIds = CONCEPTS.map(c => c.id).filter(id => !state.concepts[id].mastered);
+      if (unmasteredIds.length === 0) {
+        showToast('🏆 You mastered ALL 6 stations! Enjoy your Champion Craft Fort!');
+        switchMainView('fort');
+        return;
+      }
+      const remainingStars = unmasteredIds.reduce((s, id) => s + (3 - state.concepts[id].indep), 0);
+      const count = Math.min(5, Math.max(1, remainingStars));
+      const used = [], queue = [];
+      for (let i = 0; i < count; i++) {
+        const cid = pickWeightedUnmastered(unmasteredIds);
+        const q = pickQuestion(cid, used);
+        used.push(q.id);
+        queue.push(q);
+      }
+      launchSprint('adaptive', queue);
+    };
+
+    function startStationSprint(stationId) {
+      SFX.pop();
+      const st = STATIONS.find(s => s.id === stationId);
+      const unmastered = st.concepts.filter(id => !state.concepts[id].mastered);
+      if (unmastered.length === 0) return;
+
+      const remainingStars = unmastered.reduce((s, id) => s + (3 - state.concepts[id].indep), 0);
+      const count = Math.min(5, Math.max(1, remainingStars));
+      const used = [], queue = [];
+      for (let i = 0; i < count; i++) {
+        const cid = pickWeightedUnmastered(unmastered);
+        const q = pickQuestion(cid, used);
+        used.push(q.id);
+        queue.push(q);
+      }
+      launchSprint(stationId, queue);
+    }
+
+    function launchSprint(mode, queue) {
+      sprint = { mode, queue, idx: 0, starsEarned: 0, indepCount: 0, unlockedItem: null, stationJustMastered: null };
+      currentView = 'quiz';
+      document.getElementById('main-nav').classList.add('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-fort').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+      loadQuestion(sprint.queue[0]);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function loadQuestion(q) {
+      const cs = state.concepts[q.c];
+      const useStep1 = cs.stepMode && !!q.p1;
+      qCtx = { q, inStep1: useStep1, pinnedBadge: '', usedHint: false, missedOnce: false };
+
+      const n = sprint.idx + 1;
+      const st = STATIONS.find(s => s.concepts.includes(q.c));
+
+      // STRICT ZERO-SPOILER: ONLY broad station name shown!
+      document.getElementById('quiz-station-hdr').textContent = st.name;
+      document.getElementById('q-station-pill').textContent = st.name;
+      document.getElementById('quiz-q-num').textContent = `Question ${n} of ${sprint.queue.length}`;
+      document.getElementById('quiz-prog-fill').style.width = `${(n / sprint.queue.length) * 100}%`;
+
+      renderQuestionBody();
+    }
+
+    function renderQuestionBody() {
+      const q = qCtx.q;
+      document.getElementById('q-star-pill').textContent = qCtx.inStep1
+        ? '🧩 Step-by-Step Helper'
+        : (qCtx.usedHint || qCtx.missedOnce ? 'Keep going! (+1 ⭐)' : 'First try = +2 ⭐');
+
+      const stepBar = document.getElementById('step-bar');
+      const pinnedEl = document.getElementById('pinned-clue');
+      if (qCtx.inStep1) {
+        stepBar.classList.remove('hidden');
+        stepBar.innerHTML = `<span class="step-pill active">Part 1: Spot the Clue</span><span style="color:#94A3B8;font-weight:800;">→</span><span class="step-pill">Part 2: Answer</span>`;
+        pinnedEl.classList.add('hidden');
+      } else if (qCtx.pinnedBadge) {
+        stepBar.classList.remove('hidden');
+        stepBar.innerHTML = `<span class="step-pill done">✅ Part 1 Done</span><span style="color:#94A3B8;font-weight:800;">→</span><span class="step-pill active">Part 2: Answer</span>`;
+        pinnedEl.textContent = qCtx.pinnedBadge;
+        pinnedEl.classList.remove('hidden');
+      } else {
+        stepBar.classList.add('hidden');
+        pinnedEl.classList.add('hidden');
+      }
+
+      const passEl = document.getElementById('q-passage');
+      if (q.passage) { passEl.textContent = q.passage; passEl.classList.remove('hidden'); }
+      else { passEl.classList.add('hidden'); }
+
+      const visEl = document.getElementById('q-visual');
+      if (q.visual === 'unlabeled_legend') { visEl.innerHTML = SVG_UNLABELED_LEGEND; visEl.classList.remove('hidden'); }
+      else if (q.visual === 'unlabeled_compass') { visEl.innerHTML = SVG_UNLABELED_COMPASS; visEl.classList.remove('hidden'); }
+      else if (q.visual === 'nav_map') { visEl.innerHTML = SVG_NAV_MAP; visEl.classList.remove('hidden'); }
+      else { visEl.innerHTML = ''; visEl.classList.add('hidden'); }
+
+      document.getElementById('clue-box').classList.add('hidden');
+      document.getElementById('clue-visual').innerHTML = '';
+      document.getElementById('feedback-bar').classList.add('hidden');
+      document.getElementById('btn-clue').classList.toggle('hidden', qCtx.inStep1);
+
+      const promptText = qCtx.inStep1 ? `${q.q}\n\n🧩 Part 1: ${q.p1.q}` : q.q;
+      const choices = qCtx.inStep1 ? q.p1.ch : shuffle(q.ch);
+      const correctAns = qCtx.inStep1 ? q.p1.a : q.a;
+
+      document.getElementById('q-text').textContent = promptText;
+
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+      choices.forEach(txt => {
+        const item = document.createElement('div');
+        item.className = 'choice-item';
+
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.innerHTML = `<span class="c-lbl">${txt}</span>`;
+        btn.onclick = () => handleChoice(item, btn, txt, correctAns);
+
+        const xBtn = document.createElement('button');
+        xBtn.className = 'choice-x';
+        xBtn.title = 'Cross out this choice';
+        xBtn.textContent = '✕';
+        xBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (btn.disabled) return;
+          SFX.pop();
+          item.classList.toggle('c-crossed');
+        };
+
+        item.appendChild(btn);
+        item.appendChild(xBtn);
+        grid.appendChild(item);
+      });
+    }
+
+    window.revealClue = function () {
+      SFX.pop();
+      if (!qCtx.usedHint) {
+        qCtx.usedHint = true;
+        session.hints += 1;
+        const cs = state.concepts[qCtx.q.c];
+        cs.hints += 1;
+        cs.weight = Math.min(10, cs.weight + 3);
+        cs.stepMode = true;
+        cs.cleanStepStreak = 0;
+        logEvent(qCtx.q, 'Asked for Clue');
+        saveState(false);
+      }
+      document.getElementById('q-star-pill').textContent = 'Clue used (+1 ⭐)';
+      document.getElementById('clue-text').textContent = qCtx.q.hint;
+      document.getElementById('clue-visual').innerHTML = qCtx.q.hintVisual === 'unlabeled_compass' ? SVG_UNLABELED_COMPASS : '';
+      document.getElementById('clue-box').classList.remove('hidden');
+    };
+
+    function logEvent(q, action) {
+      state.historyLog.unshift({
+        concept: q.c,
+        q: q.q,
+        action,
+        correct: q.a,
+        time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      });
+      if (state.historyLog.length > 60) state.historyLog.pop();
+    }
+
+    function unlockRandomGift() {
+      const locked = FORT_ITEMS.filter(it => !it.special && !state.unlockedItems.includes(it.id));
+      if (locked.length === 0) return null;
+      const pick = locked[Math.floor(Math.random() * locked.length)];
+      state.unlockedItems.push(pick.id);
+      return pick;
+    }
+
+    function handleChoice(item, btn, tapped, correctAns) {
+      if (btn.disabled) return;
+      const q = qCtx.q;
+      const cs = state.concepts[q.c];
+      const st = STATIONS.find(s => s.concepts.includes(q.c));
+      const wasStationMastered = isStationMastered(st);
+
+      if (tapped === correctAns) {
+        document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+        item.classList.remove('c-crossed');
+        item.classList.add('c-correct', 'c-locked');
+        SFX.correct();
+        spawnConfetti(item, 16);
+
+        if (qCtx.inStep1) {
+          qCtx.inStep1 = false;
+          qCtx.pinnedBadge = q.p1.badge;
+          document.getElementById('fb-title').textContent = 'Great clue spotting!';
+          document.getElementById('fb-sub').textContent = q.p1.badge;
+          document.getElementById('btn-next').textContent = 'Now Answer Part 2 →';
+          document.getElementById('feedback-bar').classList.remove('hidden');
+          return;
+        }
+
+        // Completed full question
+        cs.totalAttempts += 1;
+        session.qs += 1;
+        state.rightTowardGift += 1;
+
+        const cleanIndep = !qCtx.usedHint && !qCtx.missedOnce && !qCtx.pinnedBadge;
+        const starsWon = cleanIndep ? 2 : 1;
+        state.stars += starsWon;
+        sprint.starsEarned += starsWon;
+
+        let sub = '';
+        if (qCtx.pinnedBadge) {
+          if (!qCtx.missedOnce && !qCtx.usedHint) {
+            cs.cleanStepStreak += 1;
+            if (cs.cleanStepStreak >= 2) {
+              cs.stepMode = false;
+              cs.cleanStepStreak = 0;
+              sub = '🚀 Level Up! Ready for Full Challenge mode next time!';
+            } else {
+              sub = 'Awesome step-by-step work! (1 more clean round to Level Up!)';
+            }
+          } else {
+            cs.cleanStepStreak = 0;
+            sub = 'Great job sticking with it!';
+          }
+        } else if (cleanIndep) {
+          cs.firstTryWins += 1;
+          session.indep += 1;
+          sprint.indepCount += 1;
+          cs.indep = Math.min(3, cs.indep + 1);
+          cs.weight = Math.max(1, cs.weight - 1);
+          if (cs.indep >= 3 && !cs.mastered) {
+            cs.mastered = true;
+            cs.weight = 0;
+            sub = '🏆 Skill Mastered! Retired from your queue!';
+            spawnConfetti(document.body, 36);
+          } else {
+            sub = `Independent Mastery Star earned! (${cs.indep}/3)`;
+          }
+        } else {
+          sub = 'You got it! Next time try without a clue for a Mastery Star!';
+        }
+
+        // Every 2 right answers unlocks a surprise Fort collectible
+        if (state.rightTowardGift >= 2) {
+          state.rightTowardGift -= 2;
+          const gift = unlockRandomGift();
+          if (gift) sprint.unlockedItem = gift;
+        }
+
+        // Check if this answer just mastered the full station
+        if (!wasStationMastered && isStationMastered(st)) {
+          sprint.stationJustMastered = st.name;
+          const bonus = unlockRandomGift();
+          if (bonus) sprint.unlockedItem = bonus;
+        }
+
+        // Check if ALL 6 stations are now mastered -> Grand Champion Trophy!
+        if (countMasteredStations() === STATIONS.length && !state.unlockedItems.includes('grand_trophy')) {
+          state.unlockedItems.push('grand_trophy');
+          sprint.unlockedItem = FORT_ITEMS.find(x => x.id === 'grand_trophy');
+        }
+
+        // Save immediately after EVERY answered question!
+        saveState(false);
+        document.getElementById('hdr-stars').textContent = state.stars;
+        document.getElementById('hdr-items').textContent = `${getUnlockedCount()} / ${FORT_ITEMS.length}`;
+
+        document.getElementById('fb-title').textContent = `Awesome! +${starsWon} Star${starsWon > 1 ? 's' : ''}!`;
+        document.getElementById('fb-sub').textContent = sub;
+
+        const isLast = (sprint.idx === sprint.queue.length - 1) || (sprint.mode !== 'adaptive' && isStationMastered(st));
+        document.getElementById('btn-next').textContent = isLast ? 'Open Surprise Box! 🎁' : 'Next Question →';
+        document.getElementById('feedback-bar').classList.remove('hidden');
+      } else {
+        SFX.wrong();
+        btn.disabled = true;
+        item.classList.add('c-wrong', 'c-locked', 'animate-shake');
+
+        if (!qCtx.missedOnce) {
+          qCtx.missedOnce = true;
+          cs.missed += 1;
+          cs.weight = Math.min(10, cs.weight + 4);
+          cs.stepMode = true;
+          cs.cleanStepStreak = 0;
+          logEvent(q, `Tapped "${tapped}" first`);
+          saveState(false);
+        }
+
+        document.getElementById('q-star-pill').textContent = 'Try again! (+1 ⭐)';
+        document.getElementById('clue-text').textContent = q.hint;
+        document.getElementById('clue-visual').innerHTML = q.hintVisual === 'unlabeled_compass' ? SVG_UNLABELED_COMPASS : '';
+        document.getElementById('clue-box').classList.remove('hidden');
+      }
+    }
+
+    window.handleNextClick = function () {
+      SFX.pop();
+      const btnText = document.getElementById('btn-next').textContent;
+      if (btnText.includes('Part 2')) {
+        renderQuestionBody();
+        return;
+      }
+      if (btnText.includes('Surprise Box') || sprint.idx >= sprint.queue.length - 1) {
+        finishSprint();
+      } else {
+        sprint.idx += 1;
+        // If the next queued question's concept just became mastered, swap it if possible
+        const nextQ = sprint.queue[sprint.idx];
+        if (state.concepts[nextQ.c].mastered) {
+          const allowed = sprint.mode === 'adaptive'
+            ? CONCEPTS.map(c => c.id)
+            : STATIONS.find(s => s.id === sprint.mode).concepts;
+          const altCid = pickWeightedUnmastered(allowed);
+          if (!altCid) { finishSprint(); return; }
+          sprint.queue[sprint.idx] = pickQuestion(altCid, sprint.queue.map(x => x.id));
+        }
+        loadQuestion(sprint.queue[sprint.idx]);
+      }
+    };
+
+    function finishSprint() {
+      state.sprintsCompleted += 1;
+      const item = sprint.unlockedItem || unlockRandomGift();
+      saveState(true);
+      SFX.fanfare();
+      spawnConfetti(document.body, 42);
+
+      document.getElementById('surp-emoji').textContent = sprint.stationJustMastered ? '🏆' : '🎉';
+      document.getElementById('surp-title').textContent = sprint.stationJustMastered
+        ? `${sprint.stationJustMastered} MASTERED!`
+        : 'Sprint Complete!';
+      document.getElementById('surp-stats').textContent = `You earned +${sprint.starsEarned} ⭐ (${sprint.indepCount} independent wins)!`;
+
+      const card = document.getElementById('surp-item-card');
+      if (item) {
+        card.classList.remove('hidden');
+        document.getElementById('surp-badge').textContent = item.special
+          ? '🏆 GRAND CHAMPION TROPHY UNLOCKED!'
+          : (sprint.stationJustMastered ? '🌟 Golden Station Treasure Unlocked!' : '🎁 Surprise Gift Box Unlocked!');
+        document.getElementById('surp-svg').innerHTML = item.svg;
+        document.getElementById('surp-name').textContent = item.name;
+      } else {
+        card.classList.add('hidden');
+      }
+      document.getElementById('surprise-modal').classList.remove('hidden');
+    }
+
+    window.goPlaceInFort = function () {
+      document.getElementById('surprise-modal').classList.add('hidden');
+      switchMainView('fort');
+    };
+    window.closeSurpriseToHub = function () {
+      document.getElementById('surprise-modal').classList.add('hidden');
+      switchMainView('quests');
+    };
+
+    // =========================================================================
+    // 10. INTERACTIVE "MY CRAFT FORT" BUILDER
+    // =========================================================================
+    let activeTrayCat = 'all';
+    let selectedUid = null;
+    let topZ = 10;
+
+    function renderFortView() {
+      const left = STATIONS.length - countMasteredStations();
+      document.getElementById('fort-nudge-text').textContent = left === 0
+        ? '🏆 Amazing! All 6 Stations Mastered — Your Champion Fort is complete!'
+        : `🚀 Back to Quests — ${left} Station${left > 1 ? 's' : ''} Left to Master!`;
+
+      const swEl = document.getElementById('wall-swatches');
+      swEl.innerHTML = '';
+      WALL_THEMES.forEach(w => {
+        const b = document.createElement('button');
+        b.className = `swatch ${state.wallTheme === w.id ? 'active' : ''}`;
+        b.style.background = w.wall;
+        b.title = w.name;
+        b.onclick = () => {
+          SFX.pop();
+          state.wallTheme = w.id;
+          document.getElementById('wall-rect').setAttribute('fill', w.wall);
+          saveState(false);
+          renderFortView();
+        };
+        swEl.appendChild(b);
+      });
+      const curW = WALL_THEMES.find(w => w.id === state.wallTheme) || WALL_THEMES[0];
+      document.getElementById('wall-rect').setAttribute('fill', curW.wall);
+
+      const cats = [
+        { id: 'all', lbl: '✨ All' },
+        { id: 'gym', lbl: '🤸‍♀️ Gymnastics' },
+        { id: 'music', lbl: '🎹 Piano & Music' },
+        { id: 'fashion', lbl: '👗 Barbie & Fashion' },
+        { id: 'crafts', lbl: '🎨 Arts & Crafts' }
+      ];
+      const tabsEl = document.getElementById('tray-tabs');
+      tabsEl.innerHTML = '';
+      cats.forEach(c => {
+        const b = document.createElement('button');
+        b.className = `tray-tab ${activeTrayCat === c.id ? 'active' : ''}`;
+        b.textContent = c.lbl;
+        b.onclick = () => { SFX.pop(); activeTrayCat = c.id; renderFortTray(); };
+        tabsEl.appendChild(b);
+      });
+
+      renderFortTray();
+      renderFortPlaced();
+    }
+
+    function renderFortTray() {
+      document.getElementById('tray-count').textContent = `${getUnlockedCount()} / ${FORT_ITEMS.length}`;
+      const grid = document.getElementById('tray-grid');
+      grid.innerHTML = '';
+      const list = activeTrayCat === 'all' ? FORT_ITEMS : FORT_ITEMS.filter(x => x.cat === activeTrayCat);
+
+      list.forEach(item => {
+        const unlocked = state.unlockAllPreview || state.unlockedItems.includes(item.id);
+        const btn = document.createElement('button');
+        btn.className = `tray-item ${unlocked ? '' : 'locked'}`;
+        btn.innerHTML = `
+          <div style="width:48px;height:48px;">${unlocked ? item.svg : '<div style="font-size:1.7rem;line-height:48px;">🔒</div>'}</div>
+          <div class="tray-item-name">${unlocked ? item.name : 'Locked'}</div>
+        `;
+        if (unlocked) btn.onclick = () => placeFortItem(item.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function placeFortItem(itemId) {
+      SFX.pop();
+      topZ += 1;
+      const p = {
+        uid: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        itemId,
+        xPct: 38 + Math.random() * 24,
+        yPct: 40 + Math.random() * 22,
+        scale: 1,
+        rot: 0,
+        flip: 1,
+        z: topZ
+      };
+      state.fortPlacements.push(p);
+      selectedUid = p.uid;
+      saveState(false);
+      renderFortPlaced();
+    }
+
+    function renderFortPlaced() {
+      const layer = document.getElementById('fort-layer');
+      layer.innerHTML = '';
+      state.fortPlacements.forEach(p => {
+        const item = FORT_ITEMS.find(x => x.id === p.itemId);
+        if (!item) return;
+        const px = Math.round(84 * (p.scale || 1));
+        const el = document.createElement('div');
+        el.className = `fort-placed ${p.uid === selectedUid ? 'selected' : ''}`;
+        el.style.width = `${px}px`;
+        el.style.height = `${px}px`;
+        el.style.left = `${p.xPct}%`;
+        el.style.top = `${p.yPct}%`;
+        el.style.zIndex = p.z || 1;
+        el.style.transform = `translate(-50%, -50%) rotate(${p.rot || 0}deg) scaleX(${p.flip || 1})`;
+        el.innerHTML = item.svg;
+        el.dataset.uid = p.uid;
+        el.addEventListener('pointerdown', (e) => startFortDrag(e, p));
+        layer.appendChild(el);
+      });
+
+      const hasSel = state.fortPlacements.some(p => p.uid === selectedUid);
+      document.getElementById('fort-item-tools').classList.toggle('hidden', !hasSel);
+      document.getElementById('fort-hint-lbl').classList.toggle('hidden', hasSel);
+    }
+
+    function startFortDrag(e, p) {
+      e.stopPropagation();
+      selectedUid = p.uid;
+      renderFortPlaced();
+      const el = document.querySelector(`[data-uid="${p.uid}"]`);
+      if (!el) return;
+      const stage = document.getElementById('fort-stage');
+      const rect = stage.getBoundingClientRect();
+      el.setPointerCapture(e.pointerId);
+
+      function onMove(ev) {
+        p.xPct = Math.max(6, Math.min(94, ((ev.clientX - rect.left) / rect.width) * 100));
+        p.yPct = Math.max(8, Math.min(92, ((ev.clientY - rect.top) / rect.height) * 100));
+        el.style.left = `${p.xPct}%`;
+        el.style.top = `${p.yPct}%`;
+      }
+      function onUp() {
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        saveState(false);
+      }
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+    }
+
+    document.getElementById('fort-stage').addEventListener('pointerdown', (e) => {
+      if (e.target.id === 'fort-stage' || e.target.id === 'fort-layer') {
+        selectedUid = null;
+        renderFortPlaced();
+      }
+    });
+
+    window.modItem = function (prop, val) {
+      const p = state.fortPlacements.find(x => x.uid === selectedUid);
+      if (!p) return;
+      SFX.pop();
+      if (prop === 'scale') p.scale = Math.max(0.55, Math.min(1.65, (p.scale || 1) + val));
+      if (prop === 'rot') p.rot = ((p.rot || 0) + val) % 360;
+      if (prop === 'flip') p.flip = (p.flip || 1) * -1;
+      if (prop === 'front') { topZ += 1; p.z = topZ; }
+      saveState(false);
+      renderFortPlaced();
+    };
+
+    window.removeSelectedItem = function () {
+      if (!selectedUid) return;
+      SFX.pop();
+      state.fortPlacements = state.fortPlacements.filter(x => x.uid !== selectedUid);
+      selectedUid = null;
+      saveState(false);
+      renderFortPlaced();
+    };
+
+    // =========================================================================
+    // 11. 4-TAB PARENT PEEK DASHBOARD (CLOUD SYNC + BACKUP CODE)
+    // =========================================================================
+    let activePTab = 'time';
+
+    window.openParentModal = function () {
+      saveState(false);
+      switchPTab(activePTab);
+      document.getElementById('parent-modal').classList.remove('hidden');
+    };
+    window.closeParentModal = function () { document.getElementById('parent-modal').classList.add('hidden'); };
+
+    window.copyBackupCode = function () {
+      try {
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('✅ Save Code copied! Paste it on another device to restore.');
+      } catch (e) {
+        showToast('Could not generate save code.');
+      }
+    };
+
+    window.restoreBackupCode = function () {
+      const input = document.getElementById('restore-code-input');
+      if (!input || !input.value.trim()) {
+        showToast('Paste a Save Code into the box first!');
+        return;
+      }
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(input.value.trim()))));
+        if (!decoded || typeof decoded !== 'object' || !decoded.concepts) throw new Error('Invalid');
+        state = { ...state, ...decoded, updatedAt: Date.now() };
+        initConcepts();
+        saveState(true);
+        switchPTab('time');
+        showToast('🎉 Progress restored from Save Code!');
+      } catch (e) {
+        showToast('⚠️ That Save Code does not look valid.');
+      }
+    };
+
+    window.switchPTab = function (tab) {
+      activePTab = tab;
+      ['time', 'mastery', 'log', 'handson'].forEach(t => {
+        document.getElementById(`ptab-${t}`).classList.toggle('active', t === tab);
+      });
+      const body = document.getElementById('parent-body');
+
+      if (tab === 'time') {
+        const todayStr = new Date().toLocaleDateString();
+        const todaySec = state.sessions.filter(s => s.date === todayStr).reduce((a, b) => a + b.sec, 0);
+        body.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;">
+            <div style="background:#F3EEFF;border:2px solid #DDD6FE;border-radius:16px;padding:12px;">
+              <div style="font-size:0.72rem;font-weight:800;color:#6D28D9;">TODAY'S ACTIVE TIME</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#4C1D95;">${fmtTime(todaySec)}</div>
+            </div>
+            <div style="background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:12px;">
+              <div style="font-size:0.72rem;font-weight:800;color:#047857;">ALL-TIME STUDY TIME</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#064E3B;">${fmtTime(state.allTimeSec)}</div>
+            </div>
+            <div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px;">
+              <div style="font-size:0.72rem;font-weight:800;color:#B45309;">STATIONS MASTERED</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.5rem;color:#78350F;">${countMasteredStations()} / ${STATIONS.length}</div>
+            </div>
+          </div>
+
+          <div style="background:#F0F9FF;border:2px solid #BAE6FD;border-radius:18px;padding:14px;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+              <strong style="color:#0369A1;">☁️ Cloud Sync &amp; Cross-Device Backup Code</strong>
+              <span style="font-size:0.76rem;font-weight:800;color:#047857;">Last saved: ${lastSavedStr}</span>
+            </div>
+            <p style="font-size:0.8rem;color:#475569;font-weight:600;margin-bottom:10px;">Progress auto-saves after every answer and fort edit. Use a Save Code to copy her progress between an iPad, laptop, or embedded page:</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn-hdr" style="background:#0284C7;color:#FFF;border-color:#0369A1;" onclick="copyBackupCode()">📋 Copy Save Code</button>
+              <input id="restore-code-input" type="text" placeholder="Paste Save Code here..." style="flex:1;min-width:180px;padding:7px 12px;border-radius:12px;border:2px solid #CBD5E1;font-size:0.8rem;" />
+              <button class="btn-hdr" style="background:#10B981;color:#FFF;border-color:#059669;" onclick="restoreBackupCode()">📥 Restore</button>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom:8px;color:#334155;">Session Log</h4>
+          ${state.sessions.length === 0 ? '<p style="font-size:0.86rem;color:#64748B;">No sessions logged yet.</p>' : state.sessions.map(s => `
+            <div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.82rem;font-weight:700;">
+              <span>📅 ${s.date} (${s.start} – ${s.end})</span>
+              <span>⏱️ ${fmtTime(s.sec)} &nbsp;|&nbsp; ${s.qs} Qs &nbsp;|&nbsp; ${s.hints} Hints</span>
+            </div>
+          `).join('')}
+        `;
+      } else if (tab === 'mastery') {
+        body.innerHTML = `
+          <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;font-size:0.82rem;font-weight:800;">
+            <span>Unlock or reset any mastered station below if you want her to re-practice it.</span>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;color:#7C3AED;">
+              <input type="checkbox" ${state.unlockAllPreview ? 'checked' : ''} onchange="toggleUnlockAll(this.checked)"/>
+              Unlock All 29 Fort Items (Preview)
+            </label>
+          </div>
+          ${STATIONS.map(st => {
+            const stDone = isStationMastered(st);
+            return `<div style="background:#FFFFFF;border:2px solid ${stDone ? '#CBD5E1' : st.border};border-radius:18px;padding:12px 14px;margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:1rem;color:${stDone ? '#64748B' : st.color};">${st.name} ${stDone ? '(🔒 MASTERED)' : ''}</strong>
+                <button onclick="resetStationMastery('${st.id}')" style="padding:5px 10px;border-radius:10px;background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3;font-size:0.75rem;font-weight:800;">🔓 Unlock / Reset Station</button>
+              </div>
+              ${st.concepts.map(cid => {
+                const c = CONCEPTS.find(x => x.id === cid);
+                const cs = state.concepts[cid];
+                return `<div style="background:#F8FAFC;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:0.78rem;font-weight:700;">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                    <span>${c.name}</span>
+                    <span style="color:#6D28D9;">${cs.mastered ? '✅ Mastered (3/3)' : `${cs.indep}/3 Stars`} • ${cs.stepMode ? 'Step-by-Step' : 'Full Mode'}</span>
+                  </div>
+                  <div style="height:7px;background:#E2E8F0;border-radius:999px;overflow:hidden;">
+                    <div style="height:100%;width:${(cs.indep / 3) * 100}%;background:#8B5CF6;"></div>
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>`;
+          }).join('')}
+        `;
+      } else if (tab === 'log') {
+        body.innerHTML = state.historyLog.length === 0
+          ? '<p style="text-align:center;padding:24px;color:#64748B;font-weight:700;">No missed answers or hints logged yet!</p>'
+          : state.historyLog.map(item => {
+              const cObj = CONCEPTS.find(x => x.id === item.concept);
+              return `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:0.84rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:800;color:#9F1239;margin-bottom:3px;">
+                  <span>${cObj ? cObj.name : item.concept}</span><span>${item.time}</span>
+                </div>
+                <div style="font-weight:700;color:#1E293B;margin-bottom:2px;">${item.q}</div>
+                <div style="font-weight:800;color:#BE123C;">${item.action} &nbsp;•&nbsp; Correct: <span style="color:#047857;">${item.correct}</span></div>
+              </div>`;
+            }).join('');
+      } else {
+        const sorted = [...CONCEPTS].sort((a, b) => {
+          const sa = state.concepts[a.id], sb = state.concepts[b.id];
+          const scoreA = (3 - sa.indep) * 5 + sa.missed * 2 + sa.hints * 2 - (sa.mastered ? 20 : 0);
+          const scoreB = (3 - sb.indep) * 5 + sb.missed * 2 + sb.hints * 2 - (sb.mastered ? 20 : 0);
+          return scoreB - scoreA;
+        });
+        body.innerHTML = `<p style="font-size:0.82rem;color:#64748B;font-weight:700;margin-bottom:10px;">Sorted so the concepts she needs the most practice with appear right at the top:</p>` +
+          sorted.map(c => {
+            const cs = state.concepts[c.id];
+            return `<div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="color:#78350F;">${c.name}</strong>
+                <span style="font-size:0.72rem;font-weight:800;color:#92400E;">${cs.mastered ? 'Mastered ⭐' : `${cs.indep}/3 Mastery • ${cs.hints} Hints`}</span>
+              </div>
+              <p style="font-size:0.86rem;color:#334155;font-weight:600;">${c.handsOn}</p>
+            </div>`;
+          }).join('');
+      }
+    };
+
+    window.toggleUnlockAll = function (val) {
+      state.unlockAllPreview = val;
+      saveState(true);
+    };
+
+    window.resetStationMastery = function (stId) {
+      const st = STATIONS.find(s => s.id === stId);
+      if (!st) return;
+      st.concepts.forEach(cid => {
+        state.concepts[cid].indep = 0;
+        state.concepts[cid].mastered = false;
+        state.concepts[cid].weight = 4;
+      });
+      saveState(true);
+      switchPTab('mastery');
+      showToast(`🔓 ${st.name} unlocked for fresh practice!`);
+    };
+
+    // Confirm Modals
+    window.openClearFortConfirm = function () {
+      document.getElementById('conf-icon').textContent = '🧹';
+      document.getElementById('conf-title').textContent = 'Clear Fort Room?';
+      document.getElementById('conf-desc').textContent = 'This puts all placed items back in your Toy Box. You keep every unlocked collectible!';
+      document.getElementById('conf-ok').onclick = () => {
+        state.fortPlacements = [];
+        selectedUid = null;
+        saveState(false);
+        renderFortPlaced();
+        closeConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    };
+
+    window.openResetAllConfirm = function () {
+      document.getElementById('conf-icon').textContent = '🔄';
+      document.getElementById('conf-title').textContent = 'Reset All Progress?';
+      document.getElementById('conf-desc').textContent = 'This clears all stars, mastered stations, fort items, and session logs.';
+      document.getElementById('conf-ok').onclick = () => {
+        localStorage.removeItem(STORE_KEY);
+        state.stars = 0;
+        state.rightTowardGift = 0;
+        state.sprintsCompleted = 0;
+        state.unlockedItems = ['gym_mat', 'fash_doll'];
+        state.fortPlacements = [];
+        state.historyLog = [];
+        state.sessions = [];
+        state.allTimeSec = 0;
+        state.concepts = {};
+        initConcepts();
+        saveState(true);
+        closeConfirm();
+        closeParentModal();
+        showToast('🔄 All progress reset!');
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    };
+    window.closeConfirm = function () { document.getElementById('confirm-modal').classList.add('hidden'); };
+
+    // Confetti
+    function spawnConfetti(el, count = 18) {
+      const r = el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const cols = ['#FB7185', '#FBBF24', '#34D399', '#38BDF8', '#A855F7', '#F472B6'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti';
+        p.style.left = `${cx}px`; p.style.top = `${cy}px`;
+        p.style.background = cols[i % cols.length];
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const d = 55 + Math.random() * 110;
+        p.style.setProperty('--tx', `${Math.cos(a) * d}px`);
+        p.style.setProperty('--ty', `${Math.sin(a) * d - 35}px`);
+        p.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      initFirebaseAndLoad();
+    });
+  </script>
+</body>
+</html>

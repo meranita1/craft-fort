@@ -1,0 +1,2730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Starlight Math Studio — Adaptive Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0F172A;
+      --bg-twilight: #1E1B4B;
+      --surface: #1E293B;
+      --surface-light: #273449;
+      --card-warm: #FFFDF7;
+      --gold: #FBBF24;
+      --gold-bright: #FDE047;
+      --coral: #FB7185;
+      --teal: #2DD4BF;
+      --lavender: #C084FC;
+      --sky: #38BDF8;
+      --emerald: #34D399;
+      --ink-dark: #1E293B;
+      --ink-light: #F8FAFC;
+      --ink-muted: #94A3B8;
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 10%, #312E81 0%, #1E1B4B 40%, #0F172A 100%);
+      background-attachment: fixed;
+      color: var(--ink-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+      line-height: 1.45;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+    button:disabled { cursor: not-allowed; opacity: 0.65; }
+
+    .hidden { display: none !important; }
+
+    /* Tactile 3D studio buttons */
+    .btn-3d {
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.1s ease;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 800;
+      border-radius: 16px;
+      padding: 10px 18px;
+      user-select: none;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px); }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 10px 16px;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .brand-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--gold-bright);
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(251, 191, 36, 0.18);
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      color: var(--gold-bright);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .btn-hdr {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #F8FAFC;
+    }
+    .btn-hdr:hover { background: rgba(255, 255, 255, 0.18); }
+
+    /* Main Layout */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    /* Hero Adaptive Quest Card */
+    .hero-quest {
+      background: linear-gradient(135deg, #F59E0B 0%, #FB7185 52%, #A855F7 100%);
+      border-radius: 28px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(168, 85, 247, 0.32), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.28);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #FEF08A;
+      margin-bottom: 10px;
+    }
+    .hero-quest h2 {
+      font-size: clamp(1.6rem, 4vw, 2.3rem);
+      color: #FFFFFF;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.25);
+      margin-bottom: 6px;
+    }
+    .hero-quest p {
+      max-width: 620px;
+      margin: 0 auto 18px;
+      color: #FFFBEB;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+    .btn-hero-start {
+      background: #FFFDF7;
+      color: #7E22CE;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.25rem;
+      padding: 14px 32px;
+      border-radius: 20px;
+      border-bottom: 5px solid #E9D5FF;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
+    .btn-hero-start:hover { filter: brightness(1.03); }
+
+    /* Mural Card */
+    .mural-card {
+      background: rgba(30, 41, 59, 0.75);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-radius: 26px;
+      padding: 18px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 780px) {
+      .mural-card { grid-template-columns: 1fr; }
+    }
+    .mural-svg-wrap {
+      background: #0B1120;
+      border-radius: 18px;
+      border: 2px solid rgba(251, 191, 36, 0.25);
+      padding: 8px;
+    }
+    .mural-info h3 {
+      font-size: 1.35rem;
+      color: var(--gold-bright);
+      margin-bottom: 6px;
+    }
+    .mural-info p {
+      font-size: 0.88rem;
+      color: #CBD5E1;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .locks-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .lock-pip {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.6);
+      transition: all 0.3s ease;
+    }
+    .lock-pip.mastered {
+      background: linear-gradient(135deg, #FDE047, #F59E0B);
+      border-color: #FEF08A;
+      color: #451A03;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.6);
+    }
+    .btn-piano-unlocked {
+      width: 100%;
+      background: linear-gradient(90deg, #FDE047, #FB7185, #C084FC);
+      color: #1E1B4B;
+      border-bottom: 4px solid #A855F7;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+    }
+    .btn-piano-locked {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px dashed rgba(148, 163, 184, 0.35);
+      color: #94A3B8;
+      font-size: 0.9rem;
+    }
+
+    /* Station Cards Grid */
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .section-hdr h2 { font-size: 1.35rem; color: #F8FAFC; }
+    .stations-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 14px;
+    }
+    .station-card {
+      background: rgba(30, 41, 59, 0.82);
+      border: 2px solid rgba(148, 163, 184, 0.22);
+      border-bottom: 5px solid rgba(15, 23, 42, 0.7);
+      border-radius: 22px;
+      padding: 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.14s ease, border-color 0.2s ease;
+    }
+    .station-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+    .station-card.is-mastered {
+      border-color: rgba(251, 191, 36, 0.75);
+      background: linear-gradient(160deg, rgba(49, 46, 129, 0.88), rgba(120, 53, 15, 0.38));
+    }
+    .st-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .st-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+    .mode-badge {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge-mastered { background: #FDE047; color: #451A03; }
+    .badge-scaffold { background: rgba(192, 132, 252, 0.25); color: #E9D5FF; border: 1px solid rgba(192, 132, 252, 0.5); }
+    .badge-priority { background: rgba(251, 113, 133, 0.25); color: #FECDD3; border: 1px solid rgba(251, 113, 133, 0.5); }
+    .badge-building { background: rgba(45, 212, 191, 0.2); color: #99F6E4; border: 1px solid rgba(45, 212, 191, 0.45); }
+
+    .st-name { font-family: 'Fredoka', sans-serif; font-size: 1.15rem; color: #FFFFFF; }
+    .st-desc { font-size: 0.82rem; color: #CBD5E1; font-weight: 600; }
+    .st-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+    .mastery-stars { font-size: 1.1rem; letter-spacing: 2px; color: var(--gold-bright); }
+
+    /* ==================== QUIZ ARENA ==================== */
+    .quiz-wrap { max-width: 780px; margin: 0 auto; }
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .progress-box { flex: 1; min-width: 170px; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #CBD5E1;
+      margin-bottom: 5px;
+    }
+    .progress-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      padding: 2px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--gold), var(--coral));
+      transition: width 0.35s ease;
+    }
+
+    /* Warm Paper Question Card for High Readability */
+    .q-card {
+      background: var(--card-warm);
+      color: var(--ink-dark);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      border: 3px solid rgba(251, 191, 36, 0.45);
+    }
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .q-concept-pill {
+      background: #E0E7FF;
+      color: #3730A3;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .q-mode-pill {
+      background: #FEF3C7;
+      color: #92400E;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    /* Step-by-Step Tracker & Pinned Badges */
+    .step-tracker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #F5F3FF;
+      border: 2px solid #DDD6FE;
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .step-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      color: #64748B;
+    }
+    .step-chip.active { background: #7C3AED; color: #FFFFFF; }
+    .step-chip.done { background: #10B981; color: #FFFFFF; }
+    .pinned-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pinned-badge {
+      background: #ECFDF5;
+      border: 2px solid #6EE7B7;
+      color: #065F46;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 5px 12px;
+      border-radius: 12px;
+      animation: popIn 0.3s ease;
+    }
+
+    .q-story-box {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .q-prompt {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.2rem, 2.8vw, 1.5rem);
+      color: #0F172A;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .q-visual {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    /* Help & Strategy Bar */
+    .help-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .btn-hint {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #FCD34D;
+      border-bottom: 4px solid #F59E0B;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      min-height: 44px;
+    }
+    .btn-break {
+      background: #F3E8FF;
+      color: #6B21A8;
+      border: 2px solid #D8B4FE;
+      border-bottom: 4px solid #A855F7;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      min-height: 44px;
+    }
+    .btn-dots-toggle {
+      background: #E0F2FE;
+      color: #075985;
+      border: 2px solid #7DD3FC;
+      border-bottom: 4px solid #0284C7;
+      font-size: 0.86rem;
+      padding: 8px 14px;
+      min-height: 44px;
+    }
+
+    /* Strategy Switcher Panel */
+    .strategy-panel {
+      background: #FFFBEB;
+      border: 2px solid #FCD34D;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      animation: popIn 0.25s ease;
+    }
+    .strat-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .strat-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+    .strat-tab.active {
+      background: #F59E0B;
+      color: #FFFFFF;
+      border-color: #D97706;
+    }
+    .strat-body {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #78350F;
+    }
+
+    /* Coaching Alert on Wrong Tap */
+    .coaching-box {
+      background: #FFF1F2;
+      border: 2px solid #FDA4AF;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #881337;
+      font-weight: 700;
+      font-size: 0.94rem;
+      animation: popIn 0.25s ease;
+    }
+
+    /* Choices Grid */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .choices-grid { grid-template-columns: 1fr; }
+    }
+    .choice-row {
+      display: flex;
+      align-items: stretch;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      border-bottom: 4px solid #94A3B8;
+      background: #FFFFFF;
+      overflow: hidden;
+      min-height: 56px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .choice-row:hover:not(.choice-disabled) { background: #F8FAFC; border-color: #818CF8; }
+    .choice-main {
+      flex: 1;
+      text-align: left;
+      padding: 12px 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #1E293B;
+    }
+    .choice-cross {
+      width: 44px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-left: 1px solid #E2E8F0;
+      color: #94A3B8;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .choice-cross:hover { background: #FFF1F2; color: #E11D48; }
+    .choice-crossed .choice-label { text-decoration: line-through; opacity: 0.38; }
+    .choice-crossed { background: #F1F5F9 !important; }
+    .choice-correct {
+      background: #10B981 !important;
+      border-color: #059669 !important;
+      color: #FFFFFF !important;
+    }
+    .choice-correct .choice-main { color: #FFFFFF !important; }
+    .choice-wrong {
+      background: #F1F5F9 !important;
+      border-color: #CBD5E1 !important;
+      opacity: 0.6;
+    }
+    .choice-wrong .choice-main { text-decoration: line-through; color: #64748B; }
+
+    /* Feedback Banner */
+    .feedback-box {
+      background: #ECFDF5;
+      border: 2px solid #34D399;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      animation: popIn 0.25s ease;
+    }
+    .btn-next-q {
+      background: #10B981;
+      color: #FFFFFF;
+      border-bottom: 4px solid #047857;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.08rem;
+      padding: 12px 24px;
+    }
+
+    /* ==================== ENHANCED DOT COUNTER PAD ==================== */
+    .dot-pad {
+      background: #F0F9FF;
+      border: 2px solid #7DD3FC;
+      border-radius: 20px;
+      padding: 14px;
+      margin-top: 12px;
+      color: #0F172A;
+    }
+    .dot-pad-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .dot-pad-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.05rem;
+      color: #0369A1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-total-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 2px solid #BAE6FD;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      color: #0369A1;
+      font-size: 0.95rem;
+    }
+    .dot-controls {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .btn-dot {
+      min-height: 44px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border-bottom: 3px solid rgba(0, 0, 0, 0.18);
+    }
+    .btn-dot-1 { background: #38BDF8; color: #FFFFFF; }
+    .btn-dot-2 { background: #2DD4BF; color: #0F172A; }
+    .btn-dot-5 { background: #A78BFA; color: #FFFFFF; }
+    .btn-dot-10 { background: #FB7185; color: #FFFFFF; }
+    .btn-dot-grp { background: #FDE047; color: #451A03; }
+    .btn-dot-util { background: #E2E8F0; color: #334155; }
+
+    .dot-groups-area {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-height: 64px;
+      background: #FFFFFF;
+      border: 2px dashed #BAE6FD;
+      border-radius: 14px;
+      padding: 10px;
+    }
+    .dot-group-box {
+      background: #F8FAFC;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 82px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .dot-group-box.active-group {
+      border-color: #0284C7;
+      background: #F0F9FF;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+    .dot-group-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #64748B;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dot-clusters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 150px;
+    }
+    .dot-cluster-5 {
+      display: inline-flex;
+      gap: 3px;
+      background: rgba(14, 165, 233, 0.08);
+      padding: 3px 4px;
+      border-radius: 6px;
+    }
+    .dot-pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-expr {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0369A1;
+    }
+
+    /* ==================== CELEBRATION / LEVEL UP ==================== */
+    .celeb-card {
+      max-width: 560px;
+      margin: 0 auto;
+      background: var(--card-warm);
+      color: var(--ink-dark);
+      border-radius: 28px;
+      padding: 28px 24px;
+      text-align: center;
+      border: 4px solid var(--gold);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.4);
+    }
+    .stat-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stat-tile {
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .stat-tile .val {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+      color: #4F46E5;
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-box {
+      background: #FFFFFF;
+      color: #1E293B;
+      border-radius: 26px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      border: 3px solid #E2E8F0;
+      animation: popIn 0.25s ease;
+    }
+    .modal-hdr {
+      padding: 16px 20px;
+      border-bottom: 1px solid #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #F1F5F9;
+      color: #475569;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .modal-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 18px 0;
+      background: #F8FAFC;
+      border-bottom: 1px solid #E2E8F0;
+      overflow-x: auto;
+    }
+    .m-tab {
+      padding: 9px 14px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border-radius: 12px 12px 0 0;
+      color: #64748B;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .m-tab.active {
+      background: #FFFFFF;
+      color: #4F46E5;
+      border-bottom-color: #4F46E5;
+    }
+
+    /* Rainbow Piano */
+    .piano-stage {
+      position: relative;
+      background: #0F172A;
+      border-radius: 18px;
+      padding: 26px 12px 12px;
+      border: 2px solid #4338CA;
+      margin: 14px 0;
+    }
+    .piano-keys {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+      height: 185px;
+    }
+    .piano-key {
+      border-radius: 8px 8px 16px 16px;
+      border-bottom: 7px solid rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: #FFFFFF;
+      transition: transform 0.08s ease, filter 0.1s ease;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .piano-key:active, .piano-key.lit {
+      transform: translateY(5px);
+      filter: brightness(1.18);
+    }
+
+    /* Animations */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      50% { transform: translateX(7px); }
+      75% { transform: translateX(-5px); }
+    }
+    .animate-shake { animation: shake 0.38s ease; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .twinkle { animation: twinkle 2.4s ease-in-out infinite; }
+
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 1.1s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+    }
+    .float-note {
+      position: absolute;
+      pointer-events: none;
+      font-size: 1.5rem;
+      z-index: 70;
+      animation: floatUp 0.85s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-64px) scale(1.3); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== HEADER ==================== -->
+  <header>
+    <div class="header-inner">
+      <button class="brand-btn" onclick="showView('home')">
+        <span style="font-size:1.8rem;">🌟</span>
+        <div>
+          <div class="brand-title">Starlight Math Studio</div>
+          <div class="brand-sub">Adaptive Edition • 2nd Grade</div>
+        </div>
+      </button>
+
+      <div class="header-controls">
+        <div class="pill-stars" title="Total Stars Earned">
+          <span>⭐</span>
+          <span id="hdr-stars">0</span>
+        </div>
+        <button class="btn-hdr" onclick="openPosterModal()">📖 Strategy Poster</button>
+        <button class="btn-hdr" id="btn-mute" onclick="toggleMute()" title="Toggle Sound">🔊</button>
+        <button class="btn-hdr" onclick="openParentModal()">📊 Parent Peek</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN ==================== -->
+  <main>
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home">
+
+      <!-- CENTER HERO ADAPTIVE QUEST -->
+      <div class="hero-quest">
+        <div class="hero-badge" id="hero-status-pill">✨ Smart Adaptive Mode Ready</div>
+        <h2>⭐ Super Star Adaptive Quest</h2>
+        <p>Smart Quest that adapts to you—breaks tricky puzzles into easy steps and retires Mastered skills!</p>
+        <button class="btn-3d btn-hero-start" id="btn-hero-start" onclick="startAdaptiveQuest()">
+          🚀 Start Adaptive Quest!
+        </button>
+      </div>
+
+      <!-- STARLIGHT ART & MUSIC MURAL -->
+      <div class="mural-card">
+        <div class="mural-svg-wrap">
+          <svg viewBox="0 0 560 195" style="width:100%;height:auto;display:block;border-radius:12px;">
+            <defs>
+              <linearGradient id="twilightSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0B1120"/>
+                <stop offset="100%" stop-color="#2E1065"/>
+              </linearGradient>
+              <linearGradient id="nebulaGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FB7185"/>
+                <stop offset="33%" stop-color="#FBBF24"/>
+                <stop offset="66%" stop-color="#2DD4BF"/>
+                <stop offset="100%" stop-color="#C084FC"/>
+              </linearGradient>
+            </defs>
+            <rect width="560" height="195" rx="12" fill="url(#twilightSky)"/>
+
+            <!-- 1. groups_arrays: Glowing Crescent Moon -->
+            <g id="mural-groups_arrays" opacity="0.18" style="transition:opacity 0.6s;">
+              <circle cx="58" cy="52" r="24" fill="#FDE047"/>
+              <circle cx="69" cy="46" r="20" fill="#131636"/>
+              <circle cx="28" cy="30" r="3" fill="#FEF08A" class="twinkle"/>
+              <circle cx="96" cy="28" r="3.5" fill="#FEF08A" class="twinkle"/>
+            </g>
+
+            <!-- 2. properties_patterns: Paintbrush Comet -->
+            <g id="mural-properties_patterns" opacity="0.18" style="transition:opacity 0.6s;">
+              <path d="M 95 92 Q 210 25 320 62" fill="none" stroke="url(#nebulaGrad)" stroke-width="10" stroke-linecap="round"/>
+              <text x="315" y="70" font-size="24">🖌️</text>
+            </g>
+
+            <!-- 3. division: Musical Treble Constellation -->
+            <g id="mural-division" opacity="0.18" style="transition:opacity 0.6s;">
+              <polyline points="365,35 405,22 448,42 490,26" fill="none" stroke="#93C5FD" stroke-width="2" stroke-dasharray="4 4"/>
+              <text x="360" y="54" font-size="24">🎼</text>
+              <text x="415" y="38" font-size="20">🎵</text>
+              <text x="476" y="45" font-size="20">🎶</text>
+            </g>
+
+            <!-- 4. zero_one: Rainbow Keyboard Nebula -->
+            <g id="mural-zero_one" opacity="0.18" style="transition:opacity 0.6s;">
+              <rect x="40" y="132" width="124" height="36" rx="8" fill="#312E81" stroke="#A78BFA" stroke-width="2.5"/>
+              <rect x="49" y="140" width="14" height="22" rx="3" fill="#FB7185"/>
+              <rect x="66" y="140" width="14" height="22" rx="3" fill="#FBBF24"/>
+              <rect x="83" y="140" width="14" height="22" rx="3" fill="#34D399"/>
+              <rect x="100" y="140" width="14" height="22" rx="3" fill="#38BDF8"/>
+              <rect x="117" y="140" width="14" height="22" rx="3" fill="#A78BFA"/>
+              <rect x="134" y="140" width="14" height="22" rx="3" fill="#F472B6"/>
+            </g>
+
+            <!-- 5. power_10: Origami Crane Star -->
+            <g id="mural-power_10" opacity="0.18" style="transition:opacity 0.6s;">
+              <polygon points="215,120 245,95 275,112 248,132" fill="#2DD4BF" stroke="#CCFBF1" stroke-width="2"/>
+              <polygon points="245,95 262,74 268,104" fill="#5EEAD4"/>
+              <text x="200" y="102" font-size="16" class="twinkle">✨</text>
+            </g>
+
+            <!-- 6. distributive_facts: Floating Lanterns -->
+            <g id="mural-distributive_facts" opacity="0.18" style="transition:opacity 0.6s;">
+              <rect x="330" y="100" width="22" height="28" rx="6" fill="#FB923C" stroke="#FEF08A" stroke-width="2"/>
+              <rect x="366" y="84" width="20" height="26" rx="6" fill="#F472B6" stroke="#FEF08A" stroke-width="2"/>
+              <rect x="398" y="106" width="22" height="28" rx="6" fill="#FBBF24" stroke="#FEF08A" stroke-width="2"/>
+            </g>
+
+            <!-- 7. two_step: Golden Stage & Star Crown -->
+            <g id="mural-two_step" opacity="0.18" style="transition:opacity 0.6s;">
+              <ellipse cx="485" cy="158" rx="52" ry="14" fill="#F59E0B" opacity="0.45"/>
+              <rect x="445" y="138" width="80" height="22" rx="6" fill="#FBBF24" stroke="#FEF08A" stroke-width="2"/>
+              <text x="466" y="132" font-size="32">👑</text>
+              <text x="515" y="122" font-size="18" class="twinkle">🌟</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="mural-info">
+          <h3 id="mural-heading">🎨 Starlight Mural (0 / 7 Mastered)</h3>
+          <p>Earn 3 independent no-hint stars in a concept to turn its mural piece gleaming GOLD! Master all 7 to unlock the <strong>Rainbow Piano</strong>.</p>
+          <div class="locks-row" id="mural-locks"></div>
+          <button id="btn-piano" class="btn-3d btn-piano-locked" onclick="handlePianoClick()">
+            🔒 Master All 7 Skills to Unlock Piano
+          </button>
+        </div>
+      </div>
+
+      <!-- 7 CONCEPT STATIONS -->
+      <div class="section-hdr">
+        <h2>🗺️ 7 Concept Stations</h2>
+        <span style="font-size:0.8rem;color:#CBD5E1;font-weight:700;">Tap any station to practice it directly</span>
+      </div>
+      <div class="stations-grid" id="stations-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ ARENA ==================== -->
+    <section id="view-quiz" class="hidden quiz-wrap">
+      <div class="quiz-topbar">
+        <button class="btn-hdr" onclick="showView('home')">← Studio Home</button>
+        <div class="progress-box">
+          <div class="progress-meta">
+            <span id="quiz-mode-label">Super Star Adaptive Quest</span>
+            <span id="quiz-q-counter">Question 1 of 5</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="quiz-progress-fill" style="width:20%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-card" id="q-card">
+        <div class="q-meta-row">
+          <span class="q-concept-pill" id="q-concept-pill">Concept</span>
+          <span class="q-mode-pill" id="q-mode-pill">⭐ Full Challenge</span>
+        </div>
+
+        <!-- Step Tracker (Visible in Step-by-Step Builder Mode) -->
+        <div id="step-tracker" class="step-tracker hidden"></div>
+        <div id="pinned-badges" class="pinned-badges hidden"></div>
+
+        <!-- Full Story Box (Visible in Step-by-Step Builder Mode) -->
+        <div id="q-story-box" class="q-story-box hidden"></div>
+
+        <!-- Visual SVG / Table -->
+        <div id="q-visual" class="q-visual hidden"></div>
+
+        <!-- Main Prompt -->
+        <div id="q-prompt" class="q-prompt">Loading...</div>
+
+        <!-- Help / Strategy / Dot Pad Bar -->
+        <div class="help-bar">
+          <button class="btn-3d btn-hint" onclick="openStrategySwitcher()">💡 Hint &amp; Strategies</button>
+          <button id="btn-break-steps" class="btn-3d btn-break hidden" onclick="breakCurrentIntoSteps()">🧩 Break into Part 1 &amp; Part 2</button>
+          <button class="btn-3d btn-dots-toggle" onclick="toggleDotPad()">🔵 Dot Counter Pad</button>
+        </div>
+
+        <!-- Strategy Switcher Panel -->
+        <div id="strategy-panel" class="strategy-panel hidden">
+          <div class="strat-tabs" id="strat-tabs"></div>
+          <div class="strat-body" id="strat-body"></div>
+        </div>
+
+        <!-- Wrong Answer Coaching Box -->
+        <div id="coaching-box" class="coaching-box hidden">
+          <span style="font-size:1.35rem;">💡</span>
+          <div id="coaching-text"></div>
+        </div>
+
+        <!-- Answer Choices -->
+        <div id="choices-grid" class="choices-grid"></div>
+
+        <!-- Correct Feedback & Next -->
+        <div id="feedback-box" class="feedback-box hidden">
+          <div>
+            <div id="feedback-title" style="font-family:'Fredoka',sans-serif;font-size:1.15rem;color:#065F46;">Awesome!</div>
+            <div id="feedback-sub" style="font-size:0.86rem;font-weight:700;color:#047857;"></div>
+          </div>
+          <button id="btn-next-q" class="btn-3d btn-next-q" onclick="advanceAfterCorrect()">Next →</button>
+        </div>
+
+        <!-- ENHANCED INTERACTIVE DOT COUNTER PAD -->
+        <div id="dot-pad" class="dot-pad hidden">
+          <div class="dot-pad-hdr">
+            <div class="dot-pad-title">🔵 Dot Counter Pad</div>
+            <div class="dot-total-pill">
+              <span id="dot-total-text">Total: 0</span>
+              <button onclick="toggleDotTotalVisibility()" title="Hide/Show Total" style="font-size:1rem;">👁️</button>
+            </div>
+          </div>
+          <div class="dot-controls">
+            <button class="btn-3d btn-dot btn-dot-1" onclick="addDots(1)">+1 Dot</button>
+            <button class="btn-3d btn-dot btn-dot-2" onclick="addDots(2)">+2 Dots</button>
+            <button class="btn-3d btn-dot btn-dot-5" onclick="addDots(5)">+5 Dots</button>
+            <button class="btn-3d btn-dot btn-dot-10" onclick="addDots(10)">+10 Dots</button>
+            <button class="btn-3d btn-dot btn-dot-grp" onclick="addDotGroup()">+ New Group Box</button>
+            <button class="btn-3d btn-dot btn-dot-util" onclick="undoDotAction()">↩️ Undo</button>
+            <button class="btn-3d btn-dot btn-dot-util" onclick="clearDotPad()">🧹 Clear</button>
+          </div>
+          <div id="dot-groups-area" class="dot-groups-area"></div>
+          <div id="dot-expr" class="dot-expr"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SPRINT CELEBRATION ==================== -->
+    <section id="view-celeb" class="hidden">
+      <div class="celeb-card">
+        <div style="font-size:3.5rem;margin-bottom:6px;" id="celeb-emoji">🌟</div>
+        <h2 id="celeb-title" style="font-size:2rem;color:#312E81;">Quest Round Complete!</h2>
+        <p id="celeb-desc" style="color:#475569;font-weight:700;margin-top:6px;"></p>
+
+        <div class="stat-pair">
+          <div class="stat-tile">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748B;text-transform:uppercase;">Stars Earned</div>
+            <div class="val" id="celeb-stars">+8 ⭐</div>
+          </div>
+          <div class="stat-tile">
+            <div style="font-size:0.75rem;font-weight:800;color:#64748B;text-transform:uppercase;">Independent Wins</div>
+            <div class="val" id="celeb-indep">3 / 5</div>
+          </div>
+        </div>
+
+        <div id="celeb-banner" style="background:#EEF2FF;border:2px solid #C7D2FE;border-radius:16px;padding:12px;font-weight:800;color:#3730A3;font-size:0.9rem;margin-bottom:18px;"></div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn-3d" style="background:linear-gradient(90deg,#14B8A6,#6366F1);color:#FFF;border-bottom:4px solid #4338CA;font-family:'Fredoka',sans-serif;font-size:1.15rem;" onclick="replayRound()">
+            🚀 Play Next 5-Question Round!
+          </button>
+          <button class="btn-3d" style="background:#F1F5F9;color:#334155;border-bottom:4px solid #CBD5E1;" onclick="showView('home')">
+            🗺️ Back to Starlight Studio
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== GRAND FINALE RAINBOW PIANO MODAL ==================== -->
+  <div id="piano-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="border-color:#FBBF24;">
+      <div class="modal-hdr">
+        <div>
+          <span style="font-size:0.72rem;font-weight:800;background:#FEF3C7;color:#92400E;padding:3px 10px;border-radius:999px;">🎹 GRAND FINALE UNLOCKED</span>
+          <h3 style="font-size:1.5rem;color:#312E81;margin-top:4px;">Rainbow Starlight Piano</h3>
+        </div>
+        <button class="modal-close" onclick="closePianoModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:0.9rem;font-weight:700;color:#475569;">Tap the rainbow keys to compose your own melody, or play a preset tune!</p>
+        <div class="piano-stage" id="piano-stage">
+          <div class="piano-keys" id="piano-keys"></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-3d" style="background:#EC4899;color:#FFF;border-bottom:4px solid #BE185D;font-size:0.9rem;" onclick="playPresetMelody('twinkle')">🎵 Twinkle Star</button>
+            <button class="btn-3d" style="background:#8B5CF6;color:#FFF;border-bottom:4px solid #6D28D9;font-size:0.9rem;" onclick="playPresetMelody('fanfare')">🎺 Star Fanfare</button>
+          </div>
+          <button class="btn-3d" style="background:#F1F5F9;color:#334155;border-bottom:4px solid #CBD5E1;" onclick="closePianoModal()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STRATEGY POSTER MODAL ==================== -->
+  <div id="poster-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3 style="font-size:1.4rem;color:#0F766E;">📖 Midterm Math Strategy Poster</h3>
+        <button class="modal-close" onclick="closePosterModal()">✕</button>
+      </div>
+      <div class="modal-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-size:0.88rem;">
+        <div style="background:#FFF1F2;border:2px solid #FECDD3;border-radius:16px;padding:12px;">
+          <h4 style="color:#9F1239;margin-bottom:4px;">1. Equal Groups &amp; Arrays</h4>
+          <p><strong>3 groups of 4 = 12</strong> → <code>3 × 4 = 12</code></p>
+          <p>Repeated addition: <code>4 + 4 + 4 = 12</code></p>
+        </div>
+        <div style="background:#F0F9FF;border:2px solid #BAE6FD;border-radius:16px;padding:12px;">
+          <h4 style="color:#075985;margin-bottom:4px;">2. Math Vocabulary</h4>
+          <p><strong>Factor × Factor = Product</strong> (<code>3 × 4 = 12</code>)</p>
+          <p><strong>Dividend ÷ Divisor = Quotient</strong> (<code>12 ÷ 4 = 3</code>)</p>
+        </div>
+        <div style="background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:12px;">
+          <h4 style="color:#065F46;margin-bottom:4px;">3. Fact Family &amp; Division</h4>
+          <p>Same 3 numbers (3, 4, 12): <code>3×4=12, 4×3=12, 12÷3=4, 12÷4=3</code></p>
+          <p>Solve <code>36 ÷ 4 = ?</code> → Think <code>4 × ? = 36</code>!</p>
+        </div>
+        <div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px;">
+          <h4 style="color:#92400E;margin-bottom:4px;">4. Odd or Even?</h4>
+          <p><strong>Even:</strong> ends in 0, 2, 4, 6, 8 (multiples of 2)</p>
+          <p><strong>Odd:</strong> ends in 1, 3, 5, 7, 9</p>
+        </div>
+        <div style="background:#F5F3FF;border:2px solid #DDD6FE;border-radius:16px;padding:12px;grid-column:1 / -1;">
+          <h4 style="color:#5B21B6;margin-bottom:6px;">5. Properties of Multiplication</h4>
+          <p>• <strong>Commutative (Flip-Flop):</strong> <code>3 × 4 = 4 × 3</code></p>
+          <p>• <strong>Associative (Regroup):</strong> <code>(2 × 3) × 4 = 2 × (3 × 4)</code></p>
+          <p>• <strong>Distributive (Break Apart):</strong> <code>6 × 7 = (6 × 5) + (6 × 2)</code></p>
+          <p>• <strong>Identity (Times 1):</strong> <code>8 × 1 = 8</code> &nbsp;|&nbsp; <strong>Zero (Times 0):</strong> <code>8 × 0 = 0</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PARENT PEEK 4-TAB MODAL ==================== -->
+  <div id="parent-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:840px;">
+      <div class="modal-hdr">
+        <div>
+          <h3 style="font-size:1.35rem;color:#1E293B;">📊 Parent Peek — Adaptive Dashboard</h3>
+          <p style="font-size:0.78rem;color:#64748B;font-weight:700;">Active study time, independent mastery (3 no-hint wins), hints/missed log, and hands-on ideas.</p>
+        </div>
+        <button class="modal-close" onclick="closeParentModal()">✕</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="m-tab active" id="ptab-time" onclick="switchParentTab('time')">⏱️ Time &amp; Sessions</button>
+        <button class="m-tab" id="ptab-mastery" onclick="switchParentTab('mastery')">📊 Adaptive Mastery</button>
+        <button class="m-tab" id="ptab-log" onclick="switchParentTab('log')">🔍 Hints &amp; Missed Log</button>
+        <button class="m-tab" id="ptab-handson" onclick="switchParentTab('handson')">✋ Hands-On Activities</button>
+      </div>
+      <div class="modal-body" id="parent-body"></div>
+      <div style="padding:12px 20px;background:#F8FAFC;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <button style="color:#E11D48;font-size:0.8rem;font-weight:800;text-decoration:underline;" onclick="openResetConfirm()">Reset All Data</button>
+        <button class="btn-3d" style="background:#4F46E5;color:#FFF;border-bottom:4px solid #3730A3;min-height:40px;padding:8px 20px;" onclick="closeParentModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-APP CONFIRM MODAL ==================== -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:380px;text-align:center;padding:24px;">
+      <div style="font-size:2.4rem;margin-bottom:8px;">🔄</div>
+      <h3 style="margin-bottom:6px;">Reset All Studio Progress?</h3>
+      <p style="font-size:0.88rem;color:#475569;font-weight:600;margin-bottom:18px;">This clears stars, mastery, session time history, and logs.</p>
+      <div style="display:flex;justify-content:center;gap:10px;">
+        <button class="btn-3d" style="background:#F1F5F9;color:#334155;border-bottom:3px solid #CBD5E1;" onclick="closeConfirmModal()">Cancel</button>
+        <button class="btn-3d" style="background:#E11D48;color:#FFF;border-bottom:3px solid #9F1239;" onclick="doFullReset()">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (Soft Pops, Chimes, 10-Key Rainbow Piano)
+    // =========================================================================
+    let audioCtx = null;
+    let muted = false;
+
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function tone(freq, dur = 0.18, type = 'triangle', vol = 0.15, delay = 0) {
+      if (muted) return;
+      const ctx = getAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + dur + 0.03);
+    }
+
+    const SFX = {
+      pop: () => { tone(520, 0.07, 'sine', 0.1, 0); tone(720, 0.06, 'sine', 0.08, 0.03); },
+      correct: () => { tone(523.25, 0.14, 'triangle', 0.15, 0); tone(659.25, 0.14, 'triangle', 0.15, 0.08); tone(783.99, 0.24, 'triangle', 0.17, 0.16); },
+      wrong: () => { tone(250, 0.14, 'sine', 0.1, 0); tone(205, 0.18, 'sine', 0.1, 0.09); },
+      fanfare: () => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.26, 'triangle', 0.16, i * 0.11)); }
+    };
+
+    function toggleMute() {
+      muted = !muted;
+      document.getElementById('btn-mute').textContent = muted ? '🔇' : '🔊';
+      if (!muted) SFX.pop();
+    }
+
+    // =========================================================================
+    // 2. CONCEPTS CATALOG (7 Concepts + Tactile Hands-On Ideas)
+    // =========================================================================
+    const CONCEPTS = [
+      {
+        id: 'groups_arrays',
+        name: 'Equal Groups & Arrays',
+        icon: '🌙',
+        desc: 'Repeated addition, rows & columns, and equal groups.',
+        initWeight: 2,
+        initScaffold: false,
+        handsOn: 'Cookie Sheet Arrays: Put cereal pieces or buttons on a baking sheet in neat rows (e.g., 3 rows of 6). Have her count rows going across, then dots in each row!'
+      },
+      {
+        id: 'properties_patterns',
+        name: 'Flip-Flop & Patterns',
+        icon: '🖌️',
+        desc: 'Commutative flip-flops, multiples of 2, and 3-factor products.',
+        initWeight: 2,
+        initScaffold: false,
+        handsOn: 'Flip-Flop Index Cards: Write 4 × 6 on one side and 6 × 4 on the back. Let her flip the card fast to see both sides always share the exact same product!'
+      },
+      {
+        id: 'division',
+        name: 'Equal Sharing & Division',
+        icon: '🎼',
+        desc: 'Sharing equally into groups and reverse multiplication.',
+        initWeight: 5,
+        initScaffold: false,
+        handsOn: 'Egg Carton Pom-Pom Sharing (Priority Q18): Use a cardboard egg carton (2 cups for "2 vans") and 20 craft pom-poms. Deal them out 1-by-1 until empty, then count one cup!'
+      },
+      {
+        id: 'zero_one',
+        name: 'Zero & One Rules',
+        icon: '🎹',
+        desc: 'Comparing <, >, = with 0 and 1 without getting tricked.',
+        initWeight: 6,
+        initScaffold: false,
+        handsOn: 'Sticky-Note Zero/One Duels (Priority Q28, Q29): Write big numbers on sticky notes (72, 19). Give her a "× 0 Eraser" card that turns ANY number into 0, then compare both sides!'
+      },
+      {
+        id: 'power_10',
+        name: 'Power of 10',
+        icon: '🦢',
+        desc: 'Multiplying by 10s and missing factors (dodging the + trap).',
+        initWeight: 6,
+        initScaffold: false,
+        handsOn: '10-Bead Pipe-Cleaner Bracelets (Priority Q30, Q31, Q33): String 10 pony beads onto pipe cleaners. Lay out 6 or 7 bracelets and tap each while skip-counting 10, 20, 30...'
+      },
+      {
+        id: 'distributive_facts',
+        name: 'Break-Apart & Big Facts',
+        icon: '🏮',
+        desc: 'Distributive property (break apart) and larger multiplication facts.',
+        initWeight: 3,
+        initScaffold: false,
+        handsOn: 'LEGO Break-Apart Towers: Snap 9 stacks of 4 LEGOs together, then physically split them into 5 stacks of 4 and 4 stacks of 4 so she sees 9 × 4 = (5 × 4) + (4 × 4)!'
+      },
+      {
+        id: 'two_step',
+        name: 'Two-Step Detective',
+        icon: '👑',
+        desc: 'Breaking two-step word problems into Part 1 and Part 2.',
+        initWeight: 8,
+        initScaffold: true, // Starts immediately in Step-by-Step Builder Mode!
+        handsOn: 'Real Coins & Two-Box Mat (Priority Q34, Q35): Draw two big boxes on paper labeled "PART 1" and "PART 2". Use real coins or beads to solve Part 1, write it down, then solve Part 2!'
+      }
+    ];
+
+    // =========================================================================
+    // 3. INLINE SVG VISUALS (Q5, Q6, Q23)
+    // =========================================================================
+    function svgArray(rows, cols, color = '#6366F1', label = '') {
+      const gap = 22, px = 16, py = label ? 28 : 14;
+      const w = cols * gap + px * 2 - 6;
+      const h = rows * gap + py + 10;
+      let dots = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          dots += `<circle cx="${px + c * gap + 8}" cy="${py + r * gap + 6}" r="6.5" fill="${color}"/>`;
+        }
+      }
+      const lbl = label ? `<text x="${w/2}" y="18" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#1E293B">${label}</text>` : '';
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:${Math.max(112,w)}px;height:auto;background:#EEF2FF;border:2px solid #C7D2FE;border-radius:14px;">${lbl}${dots}</svg>`;
+    }
+
+    const VISUALS = {
+      q5: () => svgArray(3, 6, '#F59E0B'),
+      q6: () => `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;width:100%;justify-items:center;">
+        ${svgArray(3, 4, '#FB7185', 'Array A')}
+        ${svgArray(3, 5, '#10B981', 'Array B')}
+        ${svgArray(5, 3, '#38BDF8', 'Array C')}
+        ${svgArray(4, 5, '#A78BFA', 'Array D')}
+      </div>`,
+      q23: () => `<table style="width:100%;max-width:290px;border-collapse:collapse;border:2px solid #7DD3FC;border-radius:14px;overflow:hidden;font-size:0.92rem;font-weight:800;">
+        <thead><tr style="background:#E0F2FE;color:#0369A1;"><th style="padding:8px 14px;text-align:left;">Student</th><th style="padding:8px 14px;text-align:right;">Stickers</th></tr></thead>
+        <tbody style="background:#FFF;color:#1E293B;">
+          <tr style="border-top:1px solid #E0F2FE;"><td style="padding:7px 14px;">Mia</td><td style="padding:7px 14px;text-align:right;color:#0284C7;">14</td></tr>
+          <tr style="border-top:1px solid #E0F2FE;"><td style="padding:7px 14px;">Noah</td><td style="padding:7px 14px;text-align:right;color:#0284C7;">18</td></tr>
+          <tr style="border-top:1px solid #E0F2FE;"><td style="padding:7px 14px;">Lily</td><td style="padding:7px 14px;text-align:right;color:#0284C7;">22</td></tr>
+        </tbody>
+      </table>`
+    };
+
+    // =========================================================================
+    // 4. COMPLETE 86-QUESTION BANK (ALL 50 PDF QUESTIONS + 36 TARGETED TWINS)
+    // =========================================================================
+    const QUESTIONS = [
+      // --- 1. groups_arrays (13 questions: Q1-Q6, Q9, Q25, Q26 + 4 twins) ---
+      { id:'Q1', c:'groups_arrays', q:'Nora baked 4 trays of cookies. Each tray has 5 cookies. How many cookies did she bake?', ch:['25','15','20','9'], a:'20', hint:'Make 4 group boxes on the Dot Pad and tap +5 Dots in each box!' },
+      { id:'Q2', c:'groups_arrays', q:'Which has the same value as 5 × 3?', ch:['5 + 3','3 + 3 + 3','3 + 3 + 3 + 3 + 3','5 + 5 + 3'], a:'3 + 3 + 3 + 3 + 3', hint:'5 × 3 means 5 groups of 3 added together.' },
+      { id:'Q3', c:'groups_arrays', q:'Which multiplication sentence represents 7 + 7 + 7 + 7?', ch:['4 + 7','7 × 7','4 × 7','3 × 7'], a:'4 × 7', hint:'Count how many 7s you see: 4 groups of 7 = 4 × 7!' },
+      { id:'Q4', c:'groups_arrays', q:'Which has the same value as 7 × 2?', ch:['7 + 7 + 2','7 + 2','2 + 2 + 2 + 2 + 2 + 2 + 2','2 + 2 + 2'], a:'2 + 2 + 2 + 2 + 2 + 2 + 2', hint:'7 × 2 means seven 2s added together!' },
+      { id:'Q5', c:'groups_arrays', visual:'q5', q:'Which multiplication sentence is shown in the array?', ch:['3 × 6 = 18','4 × 6 = 24','6 × 6 = 36','3 × 5 = 15'], a:'3 × 6 = 18', hint:'Count the rows going down (3), then count how many dots are in each row (6).' },
+      { id:'Q6', c:'groups_arrays', visual:'q6', keepOrder:true, q:'Which array shows 3 × 5 (3 rows of 5)?', ch:['Array A','Array B','Array C','Array D'], a:'Array B', hint:'Rows go across! Look for 3 rows across with 5 dots in each row.' },
+      { id:'Q9', c:'groups_arrays', q:'Mia arranged 18 counters in 2 rows of 9. Which is another way to arrange all 18 counters?', ch:['2 rows of 8','4 rows of 5','6 rows of 2','3 rows of 6'], a:'3 rows of 6', hint:'Multiply each pair to find which one equals 18!' },
+      { id:'Q25', c:'groups_arrays', q:'Each table seats 5 people. How many people can sit at 4 tables?', ch:['9','15','20','25'], a:'20', hint:'4 tables of 5 people means 4 × 5 (not 4 + 5!).' },
+      { id:'Q26', c:'groups_arrays', q:'There are 7 bicycles. Each bicycle has 2 wheels. How many wheels are there?', ch:['16','9','12','14'], a:'14', hint:'Skip count by 2s seven times: 2, 4, 6, 8, 10, 12, 14!' },
+      { id:'GA1', c:'groups_arrays', q:'Which multiplication sentence represents 6 + 6 + 6?', ch:['3 × 6','6 × 6','3 + 6','4 × 6'], a:'3 × 6', hint:'There are 3 groups of 6, so that is 3 × 6!' },
+      { id:'GA2', c:'groups_arrays', q:'Sofia has 5 art boxes. Each box holds 4 markers. How many markers in all?', ch:['9','16','20','25'], a:'20', hint:'5 groups of 4 = 5 × 4. Try making 5 group boxes with 4 dots each!' },
+      { id:'GA3', c:'groups_arrays', q:'Which has the same value as 4 × 6?', ch:['4 + 6','6 + 6 + 6 + 6','4 + 4 + 4','6 + 6'], a:'6 + 6 + 6 + 6', hint:'4 × 6 means 4 groups of 6 added together!' },
+      { id:'GA4', c:'groups_arrays', q:'Liam arranged 12 stars in 2 rows of 6. Which is another way to arrange all 12 stars?', ch:['3 rows of 4','2 rows of 5','4 rows of 4','3 rows of 5'], a:'3 rows of 4', hint:'Find which pair multiplies to 12: 3 × 4 = 12!' },
+
+      // --- 2. properties_patterns (13 questions: Q7,Q8,Q10,Q11,Q12,Q23,Q24,Q45,Q46 + 4 twins) ---
+      { id:'Q7', c:'properties_patterns', q:'Complete: 6 × 4 = 24, so 4 × 6 = ___', ch:['24','28','10','20'], a:'24', hint:'Commutative Flip-Flop: changing the order keeps the exact same product!' },
+      { id:'Q8', c:'properties_patterns', q:'Complete: 7 × 2 = 14, so 2 × 7 = ___', ch:['16','12','14','9'], a:'14', hint:'Flip-flop fact! 7 × 2 and 2 × 7 both equal 14.' },
+      { id:'Q10', c:'properties_patterns', q:'Complete: 9 × 3 = 27, so 3 × 9 = ___', ch:['30','27','12','21'], a:'27', hint:'Flipping the factors never changes the product!' },
+      { id:'Q11', c:'properties_patterns', q:'Complete: 4 × 5 = 20, so 5 × 4 = ___', ch:['16','20','9','25'], a:'20', hint:'Commutative Property: 4 × 5 = 5 × 4.' },
+      { id:'Q12', c:'properties_patterns', q:'Complete: 6 × 3 = 18, so 3 × 6 = ___', ch:['24','18','9','12'], a:'18', hint:'Flip-flop! 6 × 3 = 18 means 3 × 6 = 18.' },
+      { id:'Q23', c:'properties_patterns', visual:'q23', q:'The table shows the number of stickers three students have. What is true about all the numbers?', ch:['They are all less than 12.','They are multiples of 2.','They are multiples of 5.','They are all greater than 15.'], a:'They are multiples of 2.', hint:'14, 18, and 22 all end in even digits (4, 8, 2), so they are multiples of 2!' },
+      { id:'Q24', c:'properties_patterns', q:'Which two factors have a product of 45?', ch:['8 and 5','7 and 5','9 and 5','10 and 5'], a:'9 and 5', hint:'Skip-count by 5s up to 45—how many 5s did it take?' },
+      { id:'Q45', c:'properties_patterns', q:'What is the product of 3 × 4 × 2?', ch:['12','18','24','32'], a:'24', hint:'Multiply two numbers first: 3 × 4 = 12, then multiply 12 × 2 = 24!' },
+      { id:'Q46', c:'properties_patterns', q:'What is the product of 2 × 5 × 4?', ch:['30','50','20','40'], a:'40', hint:'Associative trick: group 2 × 5 = 10 first, then 10 × 4 = 40!' },
+      { id:'PP1', c:'properties_patterns', q:'Complete: 8 × 3 = 24, so 3 × 8 = ___', ch:['24','11','21','27'], a:'24', hint:'Commutative Property: 8 × 3 and 3 × 8 have the same product!' },
+      { id:'PP2', c:'properties_patterns', q:'Which two factors have a product of 35?', ch:['6 and 5','7 and 5','8 and 5','9 and 5'], a:'7 and 5', hint:'Count by 5s to 35: 5, 10, 15, 20, 25, 30, 35 (that is 7 fives!).' },
+      { id:'PP3', c:'properties_patterns', q:'What is the product of 2 × 3 × 5?', ch:['10','15','30','25'], a:'30', hint:'Group 2 × 5 = 10 first, then 10 × 3 = 30!' },
+      { id:'PP4', c:'properties_patterns', q:'Which group of numbers are ALL even (multiples of 2)?', ch:['12, 16, 20','11, 14, 18','15, 20, 25','13, 17, 19'], a:'12, 16, 20', hint:'Even numbers always end in 0, 2, 4, 6, or 8!' },
+
+      // --- 3. division (16 questions: Q13-Q22 + 6 twins with scaffolds!) ---
+      { id:'Q18', c:'division', priority:true, q:'There are 20 players riding equally in 2 vans. How many players are in each van?', ch:['8','10','12','18'], a:'10', hint:'Share 20 equally into 2 vans! Ask: 2 × ___ = 20?',
+        steps:[
+          { prompt:'Part 1: Think backwards! We are splitting 20 into 2 equal vans. Which multiplication sentence helps?', ch:['2 × ? = 20','20 - 2 = ?','20 + 2 = ?','2 × 20 = ?'], a:'2 × ? = 20', badge:'✅ Think: 2 × ? = 20' },
+          { prompt:'Part 2: What number makes 2 × ___ = 20 true?', ch:['8','10','12','18'], a:'10', badge:'✅ 10 players in each van' }
+        ]
+      },
+      { id:'D1', c:'division', priority:true, q:'There are 16 gymnasts riding equally in 2 buses. How many gymnasts are in each bus?', ch:['8','14','6','10'], a:'8', hint:'Split 16 equally into 2 buses: 2 × ___ = 16?',
+        steps:[
+          { prompt:'Part 1: Which reverse multiplication fact helps solve 16 ÷ 2?', ch:['2 × ? = 16','16 - 2 = ?','16 + 2 = ?','8 × 16 = ?'], a:'2 × ? = 16', badge:'✅ Think: 2 × ? = 16' },
+          { prompt:'Part 2: What number makes 2 × ___ = 16 true?', ch:['8','14','6','10'], a:'8', badge:'✅ 8 gymnasts per bus' }
+        ]
+      },
+      { id:'D2', c:'division', priority:true, q:'Maya shares 14 paintbrushes equally between 2 art tables. How many paintbrushes are on each table?', ch:['12','6','7','8'], a:'7', hint:'Share 14 equally into 2 groups: 2 × ___ = 14?',
+        steps:[
+          { prompt:'Part 1: To share 14 equally between 2 tables, think: 2 × ? = 14. What doubles to 14?', ch:['6 + 6','7 + 7','8 + 8','12 + 2'], a:'7 + 7', badge:'✅ 7 + 7 = 14' },
+          { prompt:'Part 2: So how many paintbrushes go on each table?', ch:['12','6','7','8'], a:'7', badge:'✅ 7 paintbrushes' }
+        ]
+      },
+      { id:'D3', c:'division', priority:true, q:'There are 24 stickers shared equally among 4 friends. How many stickers does each friend get?', ch:['4','6','8','20'], a:'6', hint:'Think: 4 × ___ = 24?',
+        steps:[
+          { prompt:'Part 1: Flip 24 ÷ 4 into multiplication!', ch:['4 × ? = 24','24 - 4 = ?','24 + 4 = ?','4 × 24 = ?'], a:'4 × ? = 24', badge:'✅ 4 × ? = 24' },
+          { prompt:'Part 2: What number makes 4 × ___ = 24 true?', ch:['4','6','8','20'], a:'6', badge:'✅ 6 stickers each' }
+        ]
+      },
+      { id:'D4', c:'division', priority:true, q:'There are 18 cupcakes shared equally onto 3 plates. How many cupcakes are on each plate?', ch:['5','6','9','15'], a:'6', hint:'Think: 3 × ___ = 18?',
+        steps:[
+          { prompt:'Part 1: Which multiplication sentence matches 18 ÷ 3?', ch:['3 × ? = 18','18 - 3 = ?','3 + 18 = ?','6 × 18 = ?'], a:'3 × ? = 18', badge:'✅ 3 × ? = 18' },
+          { prompt:'Part 2: What number makes 3 × ___ = 18 true?', ch:['5','6','9','15'], a:'6', badge:'✅ 6 cupcakes per plate' }
+        ]
+      },
+      { id:'D5', c:'division', priority:true, q:'A music teacher puts 10 rhythm sticks equally into 2 bins. How many sticks are in each bin?', ch:['8','5','4','6'], a:'5', hint:'Split 10 equally into 2 bins: 2 × ___ = 10?' },
+      { id:'D6', c:'division', priority:true, q:'Noah has $16. Each craft kit costs $2. How many craft kits can he buy?', ch:['8','14','6','9'], a:'8', hint:'Count by $2s until you reach $16: 2 × ___ = 16!' },
+      { id:'Q13', c:'division', q:'Liam shares 24 marshmallows equally among 8 cups. How many go in each cup?', ch:['6','4','3','8'], a:'3', hint:'Think: 8 × ___ = 24?' },
+      { id:'Q14', c:'division', q:'Ava puts 20 ice cubes equally into 5 glasses. How many cubes go in each glass?', ch:['10','3','5','4'], a:'4', hint:'Think: 5 × ___ = 20? Skip-count by 5s!' },
+      { id:'Q15', c:'division', q:'Ben shares 30 stickers equally among 6 friends. How many does each friend get?', ch:['5','6','8','4'], a:'5', hint:'Think: 6 × ___ = 30?' },
+      { id:'Q16', c:'division', q:'Ella has 18 gloves. There are 2 gloves in each pair. How many pairs does she have?', ch:['8','9','10','16'], a:'9', hint:'Divide 18 into pairs of 2: 2 × ___ = 18?' },
+      { id:'Q17', c:'division', q:'A teacher puts 12 books equally on 4 shelves. How many books are on each shelf?', ch:['3','4','8','6'], a:'3', hint:'Think: 4 × ___ = 12?' },
+      { id:'Q19', c:'division', q:'Sam has $12. Each toy costs $2. How many toys can he buy?', ch:['6','4','10','8'], a:'6', hint:'Count by $2s until you hit $12!' },
+      { id:'Q20', c:'division', q:'There are 27 tennis balls. Each can holds 3 balls. How many cans are needed?', ch:['7','8','9','10'], a:'9', hint:'Think: 3 × ___ = 27?' },
+      { id:'Q21', c:'division', q:'Zoe has $10. Each pencil case costs $2. How many can she buy?', ch:['4','5','2','6'], a:'5', hint:'How many $2s fit into $10? 2 × ___ = 10.' },
+      { id:'Q22', c:'division', q:'Owen wants to find how many groups of 3 are in 18 using repeated subtraction. What is his first step?', ch:['Subtract 18 - 6','Subtract 18 - 3','Add 18 + 3','Add 3 + 3'], a:'Subtract 18 - 3', hint:'To find groups of 3 in 18, subtract one group of 3 first: 18 - 3!' },
+
+      // --- 4. zero_one (11 questions: Q27, Q28, Q29 + 8 twins, ALL comparisons scaffolded!) ---
+      { id:'Q28', c:'zero_one', priority:true, q:'Which symbol makes  1 × 36  ___  0 × 25  true?', ch:['<','>','+','='], a:'>', hint:'Solve BOTH sides first! 1 × 36 = 36 and 0 × 25 = 0. Since 36 is bigger than 0, use >!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  1 × 36 = ?', ch:['36','1','0','37'], a:'36', badge:'✅ Left = 36' },
+          { prompt:'Part 2: What is the RIGHT side:  0 × 25 = ?', ch:['25','0','1','26'], a:'0', badge:'✅ Right = 0' },
+          { prompt:'Part 3: Now compare  36  ___  0!', ch:['<','>','=','+'], a:'>', badge:'✅ 36 > 0' }
+        ]
+      },
+      { id:'Q29', c:'zero_one', priority:true, q:'Which symbol makes  0 × 72  ___  0 × 19  true?', ch:['>','<','=','+'], a:'=', hint:'Anything times 0 equals 0! Both sides equal 0, so they are EQUAL (=)!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  0 × 72 = ?', ch:['72','0','1','70'], a:'0', badge:'✅ Left = 0' },
+          { prompt:'Part 2: What is the RIGHT side:  0 × 19 = ?', ch:['19','0','1','9'], a:'0', badge:'✅ Right = 0' },
+          { prompt:'Part 3: Now compare  0  ___  0!', ch:['>','<','=','+'], a:'=', badge:'✅ 0 = 0' }
+        ]
+      },
+      { id:'ZO1', c:'zero_one', priority:true, q:'Which symbol makes  0 × 48  ___  1 × 1  true?', ch:['<','>','=','+'], a:'<', hint:'0 × 48 = 0, and 1 × 1 = 1. Since 0 is smaller than 1, use <!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  0 × 48 = ?', ch:['48','0','1','47'], a:'0', badge:'✅ Left = 0' },
+          { prompt:'Part 2: What is the RIGHT side:  1 × 1 = ?', ch:['0','1','2','11'], a:'1', badge:'✅ Right = 1' },
+          { prompt:'Part 3: Now compare  0  ___  1!', ch:['<','>','=','+'], a:'<', badge:'✅ 0 < 1' }
+        ]
+      },
+      { id:'ZO2', c:'zero_one', priority:true, q:'Which symbol makes  1 × 15  ___  15 × 1  true?', ch:['<','>','=','+'], a:'=', hint:'Any number times 1 stays the same! Both sides equal 15.',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  1 × 15 = ?', ch:['15','1','0','16'], a:'15', badge:'✅ Left = 15' },
+          { prompt:'Part 2: What is the RIGHT side:  15 × 1 = ?', ch:['15','1','0','16'], a:'15', badge:'✅ Right = 15' },
+          { prompt:'Part 3: Now compare  15  ___  15!', ch:['<','>','=','+'], a:'=', badge:'✅ 15 = 15' }
+        ]
+      },
+      { id:'ZO3', c:'zero_one', priority:true, q:'Which symbol makes  0 × 99  ___  0 × 4  true?', ch:['>','<','=','+'], a:'=', hint:'Don’t let 99 trick you! Both sides are multiplied by 0, so both equal 0!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  0 × 99 = ?', ch:['99','0','1','90'], a:'0', badge:'✅ Left = 0' },
+          { prompt:'Part 2: What is the RIGHT side:  0 × 4 = ?', ch:['4','0','1','40'], a:'0', badge:'✅ Right = 0' },
+          { prompt:'Part 3: Now compare  0  ___  0!', ch:['>','<','=','+'], a:'=', badge:'✅ 0 = 0' }
+        ]
+      },
+      { id:'ZO4', c:'zero_one', priority:true, q:'Which symbol makes  1 × 27  ___  0 × 85  true?', ch:['<','>','=','+'], a:'>', hint:'1 × 27 = 27, while 0 × 85 = 0. 27 is greater than 0!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  1 × 27 = ?', ch:['27','0','1','28'], a:'27', badge:'✅ Left = 27' },
+          { prompt:'Part 2: What is the RIGHT side:  0 × 85 = ?', ch:['85','0','1','80'], a:'0', badge:'✅ Right = 0' },
+          { prompt:'Part 3: Now compare  27  ___  0!', ch:['<','>','=','+'], a:'>', badge:'✅ 27 > 0' }
+        ]
+      },
+      { id:'ZO5', c:'zero_one', priority:true, q:'Which symbol makes  0 × 63  ___  1 × 12  true?', ch:['>','<','=','+'], a:'<', hint:'0 × 63 = 0, and 1 × 12 = 12. 0 is less than 12!',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  0 × 63 = ?', ch:['63','0','1','60'], a:'0', badge:'✅ Left = 0' },
+          { prompt:'Part 2: What is the RIGHT side:  1 × 12 = ?', ch:['12','0','1','13'], a:'12', badge:'✅ Right = 12' },
+          { prompt:'Part 3: Now compare  0  ___  12!', ch:['>','<','=','+'], a:'<', badge:'✅ 0 < 12' }
+        ]
+      },
+      { id:'ZO6', c:'zero_one', priority:true, q:'Which symbol makes  1 × 9  ___  0 × 100  true?', ch:['<','>','=','+'], a:'>', hint:'100 looks huge, but 0 × 100 = 0! Meanwhile 1 × 9 = 9.',
+        steps:[
+          { prompt:'Part 1: What is the LEFT side:  1 × 9 = ?', ch:['9','0','1','10'], a:'9', badge:'✅ Left = 9' },
+          { prompt:'Part 2: What is the RIGHT side:  0 × 100 = ?', ch:['100','0','1','10'], a:'0', badge:'✅ Right = 0' },
+          { prompt:'Part 3: Now compare  9  ___  0!', ch:['<','>','=','+'], a:'>', badge:'✅ 9 > 0' }
+        ]
+      },
+      { id:'Q27', c:'zero_one', q:'Which number sentence shows the Identity Property of Multiplication?', ch:['8 + 1 = 9','8 + 0 = 8','1 × 8 = 8','8 × 0 = 0'], a:'1 × 8 = 8', hint:'Identity means the number keeps its identity (stays the same) when multiplied by 1!' },
+      { id:'ZO7', c:'zero_one', q:'Which number sentence shows the Zero Property of Multiplication?', ch:['7 + 0 = 7','7 × 0 = 0','7 × 1 = 7','7 - 7 = 0'], a:'7 × 0 = 0', hint:'Zero Property of Multiplication means multiplying by 0 always equals 0!' },
+      { id:'ZO8', c:'zero_one', q:'What is  0 × 54?', ch:['54','0','1','540'], a:'0', hint:'Zero wipes out ANY number when you multiply!' },
+
+      // --- 5. power_10 (12 questions: Q30-Q33 + 8 twins with Part 1/Part 2 scaffolds!) ---
+      { id:'Q30', c:'power_10', priority:true, q:'What number makes  10 × ___ = 90  true?', ch:['900','9','90','10'], a:'9', hint:'Tap +10 Dots on the Dot Pad until you hit 90—count how many 10s!',
+        steps:[
+          { prompt:'Part 1: Tap +10 Dots on the Dot Pad to count by 10s up to 90. How many tens make 90?', ch:['8 tens','9 tens','10 tens','90 tens'], a:'9 tens', badge:'✅ 9 tens = 90' },
+          { prompt:'Part 2: So what number goes in  10 × ___ = 90?', ch:['900','9','90','10'], a:'9', badge:'✅ 10 × 9 = 90' }
+        ]
+      },
+      { id:'Q31', c:'power_10', priority:true, q:'Ruby reads 10 pages each day for 6 days. How many pages does she read?', ch:['16','50','70','60'], a:'60', hint:'Watch out for the + trap! 6 days of 10 pages is 6 × 10 = 60!',
+        steps:[
+          { prompt:'Part 1: Should we ADD (10 + 6) or MULTIPLY (6 × 10) for 6 days of 10 pages?', ch:['Multiply: 6 × 10','Add: 10 + 6','Subtract: 10 - 6','Divide: 10 ÷ 6'], a:'Multiply: 6 × 10', badge:'✅ 6 × 10' },
+          { prompt:'Part 2: Count by 10s six times (use +10 Dots!). What is 6 × 10?', ch:['16','50','70','60'], a:'60', badge:'✅ 60 pages' }
+        ]
+      },
+      { id:'Q33', c:'power_10', priority:true, q:'A store sells markers in boxes of 10. How many markers are in 7 boxes?', ch:['17','60','70','80'], a:'70', hint:'7 boxes of 10 means 7 × 10 (not 7 + 10!).',
+        steps:[
+          { prompt:'Part 1: Which equation matches 7 boxes with 10 markers in each box?', ch:['7 × 10','7 + 10','10 - 7','7 × 7'], a:'7 × 10', badge:'✅ 7 × 10' },
+          { prompt:'Part 2: Count by 10s seven times. What is 7 × 10?', ch:['17','60','70','80'], a:'70', badge:'✅ 70 markers' }
+        ]
+      },
+      { id:'Q32', c:'power_10', q:'What number makes  10 × ___ = 80  true?', ch:['10','80','8','800'], a:'8', hint:'Count by 10s to 80—that is 8 tens!',
+        steps:[
+          { prompt:'Part 1: How many tens do you need to make 80?', ch:['7 tens','8 tens','9 tens','80 tens'], a:'8 tens', badge:'✅ 8 tens = 80' },
+          { prompt:'Part 2: What number makes  10 × ___ = 80  true?', ch:['10','80','8','800'], a:'8', badge:'✅ 10 × 8 = 80' }
+        ]
+      },
+      { id:'P1', c:'power_10', priority:true, q:'What number makes  10 × ___ = 50  true?', ch:['500','5','40','50'], a:'5', hint:'Skip-count by 10s: 10, 20, 30, 40, 50—that is 5 tens!',
+        steps:[
+          { prompt:'Part 1: Count by 10s to 50. How many tens is that?', ch:['4 tens','5 tens','6 tens','50 tens'], a:'5 tens', badge:'✅ 5 tens' },
+          { prompt:'Part 2: Pick the missing number for  10 × ___ = 50!', ch:['500','5','40','50'], a:'5', badge:'✅ 10 × 5 = 50' }
+        ]
+      },
+      { id:'P2', c:'power_10', priority:true, q:'What number makes  10 × ___ = 40  true?', ch:['4','400','30','14'], a:'4', hint:'4 tens = 40!' },
+      { id:'P3', c:'power_10', priority:true, q:'What number makes  ___ × 10 = 100  true?', ch:['10','100','9','1'], a:'10', hint:'Count by 10s all the way to 100—it takes 10 tens!' },
+      { id:'P4', c:'power_10', priority:true, q:'Each sticker pack has 10 stickers. How many stickers are in 9 packs?', ch:['19','80','90','100'], a:'90', hint:'9 packs × 10 stickers = 90 (not 9 + 10!).',
+        steps:[
+          { prompt:'Part 1: Which operation finds stickers in 9 packs of 10?', ch:['9 × 10','9 + 10','10 - 9','9 × 9'], a:'9 × 10', badge:'✅ 9 × 10' },
+          { prompt:'Part 2: What is 9 × 10?', ch:['19','80','90','100'], a:'90', badge:'✅ 90 stickers' }
+        ]
+      },
+      { id:'P5', c:'power_10', priority:true, q:'Each dime is worth 10¢. How much are 8 dimes worth?', ch:['18¢','70¢','80¢','90¢'], a:'80¢', hint:'8 dimes × 10¢ = 80¢!' },
+      { id:'P6', c:'power_10', priority:true, q:'A bag holds 10 marbles. How many marbles are in 4 bags?', ch:['14','40','30','50'], a:'40', hint:'4 bags of 10 = 4 × 10 = 40!' },
+      { id:'P7', c:'power_10', priority:true, q:'Sofia practices piano for 10 minutes each day for 5 days. How many minutes in all?', ch:['15','40','50','60'], a:'50', hint:'5 days × 10 minutes = 50 minutes!' },
+      { id:'P8', c:'power_10', priority:true, q:'What number makes  10 × ___ = 30  true?', ch:['3','30','300','13'], a:'3', hint:'10, 20, 30—that is 3 tens!' },
+
+      // --- 6. distributive_facts (17 questions: Q36-Q44, Q47, Q48 + 6 twins with scaffolds!) ---
+      { id:'Q36', c:'distributive_facts', q:'Which expression can be used to find 9 × 4?', ch:['(9 × 4) + (1 × 4)','(5 × 4) + (4 × 4)','(5 × 4) + (3 × 4)','(4 × 4) + (2 × 2)'], a:'(5 × 4) + (4 × 4)', hint:'Break 9 into two numbers that add to 9: 5 + 4 = 9!',
+        steps:[
+          { prompt:'Part 1: We want to break 9 into two smaller numbers that add to 9. Which pair equals 9?', ch:['5 + 4','5 + 3','9 + 1','4 + 2'], a:'5 + 4', badge:'✅ 9 = 5 + 4' },
+          { prompt:'Part 2: Now multiply BOTH parts by 4!', ch:['(9 × 4) + (1 × 4)','(5 × 4) + (4 × 4)','(5 × 4) + (3 × 4)','(4 × 4) + (2 × 2)'], a:'(5 × 4) + (4 × 4)', badge:'✅ (5×4)+(4×4)' }
+        ]
+      },
+      { id:'Q37', c:'distributive_facts', q:'Find the missing factor:  9 × 6 = (___ × 6) + (2 × 6)', ch:['9','6','7','8'], a:'7', hint:'We need 9 groups of 6 total, and we already have 2 groups. 9 - 2 = 7!',
+        steps:[
+          { prompt:'Part 1: We want 9 groups of 6 total, and we already have 2 groups. How many more groups do we need (9 - 2)?', ch:['6','7','8','9'], a:'7', badge:'✅ 9 - 2 = 7' },
+          { prompt:'Part 2: So what is the missing factor in  9 × 6 = (___ × 6) + (2 × 6)?', ch:['9','6','7','8'], a:'7', badge:'✅ 7' }
+        ]
+      },
+      { id:'DF1', c:'distributive_facts', q:'Find the missing factor:  7 × 6 = (5 × 6) + (___ × 6)', ch:['2','3','5','7'], a:'2', hint:'We broke 7 into 5 + ___. Since 5 + 2 = 7, the missing factor is 2!',
+        steps:[
+          { prompt:'Part 1: We want 7 groups of 6 total, and we already have 5 groups. What is 7 - 5?', ch:['1','2','3','5'], a:'2', badge:'✅ 7 - 5 = 2' },
+          { prompt:'Part 2: Pick the missing factor!', ch:['2','3','5','7'], a:'2', badge:'✅ 2' }
+        ]
+      },
+      { id:'DF2', c:'distributive_facts', q:'Which expression breaks apart 8 × 4 correctly?', ch:['(5 × 4) + (3 × 4)','(5 × 4) + (4 × 4)','(4 × 4) + (2 × 4)','(8 × 4) + (1 × 4)'], a:'(5 × 4) + (3 × 4)', hint:'Break 8 into 5 + 3, then multiply each by 4!' },
+      { id:'DF3', c:'distributive_facts', q:'Find the missing factor:  8 × 7 = (___ × 7) + (3 × 7)', ch:['4','5','6','8'], a:'5', hint:'8 - 3 = 5, so 5 + 3 = 8!' },
+      { id:'DF4', c:'distributive_facts', q:'In  3 × 4 = 12, what is the number 12 called?', ch:['Factor','Product','Divisor','Quotient'], a:'Product', hint:'Factor × Factor = Product!' },
+      { id:'DF5', c:'distributive_facts', q:'Find the product: 6 × 8', ch:['42','48','54','46'], a:'48', hint:'Break 6 into 5 + 1: (5 × 8) + (1 × 8) = 40 + 8 = 48!' },
+      { id:'DF6', c:'distributive_facts', q:'A craft store has 7 packs of 8 stickers. How many stickers in all?', ch:['54','56','49','64'], a:'56', hint:'Break 7 into 5 + 2: (5 × 8) + (2 × 8) = 40 + 16 = 56!' },
+      { id:'Q38', c:'distributive_facts', q:'There are 3 feet in 1 yard. How many feet are in 6 yards?', ch:['9','15','21','18'], a:'18', hint:'6 yards × 3 feet each = 18 feet!' },
+      { id:'Q39', c:'distributive_facts', q:'A classroom has 4 rows of desks with 7 desks in each row. How many desks are there?', ch:['11','28','32','24'], a:'28', hint:'4 × 7: double 7 is 14, double 14 is 28!' },
+      { id:'Q40', c:'distributive_facts', q:'There are 6 packs of juice with 4 bottles in each pack. How many bottles are there?', ch:['10','28','24','20'], a:'24', hint:'6 × 4 = 24!' },
+      { id:'Q41', c:'distributive_facts', q:'There are 8 horses. Each horse needs 4 horseshoes. How many horseshoes are needed?', ch:['32','12','28','36'], a:'32', hint:'8 × 4: double 8 is 16, double 16 is 32!' },
+      { id:'Q42', c:'distributive_facts', q:'A classroom has 3 rows of chairs with 8 chairs in each row. How many chairs are there?', ch:['27','21','24','11'], a:'24', hint:'3 rows of 8 means 8 + 8 + 8 = 24!' },
+      { id:'Q43', c:'distributive_facts', q:'There are 9 birds. Each bird has 2 wings. How many wings are there?', ch:['16','18','20','11'], a:'18', hint:'9 × 2 = 9 + 9 = 18!' },
+      { id:'Q44', c:'distributive_facts', q:'Find the product: 7 × 6', ch:['42','49','48','36'], a:'42', hint:'Break it apart: (5 × 6) + (2 × 6) = 30 + 12 = 42!' },
+      { id:'Q47', c:'distributive_facts', q:'Multiply: 9 × 6', ch:['45','54','48','63'], a:'54', hint:'10 × 6 = 60, take away one 6 → 60 - 6 = 54!' },
+      { id:'Q48', c:'distributive_facts', q:'A restaurant gives away 11 boxes of crayons. Each box has 7 crayons. How many crayons are given away?', ch:['70','77','18','84'], a:'77', hint:'Break 11 into 10 + 1: (10 × 7) + (1 × 7) = 70 + 7 = 77!' },
+
+      // --- 7. two_step (12 questions: Q34, Q35, Q49, Q50 + 8 rich twins, ALL with Part 1 -> Part 2 -> Part 3 scaffolds!) ---
+      { id:'Q34', c:'two_step', priority:true, q:'Leo has 8 rolls of coins. Max has 5 rolls. Each roll is worth $5. How many more rolls and how much more money does Leo have?', ch:['3 rolls and $10','3 rolls and $15','5 rolls and $25','13 rolls and $65'], a:'3 rolls and $15', hint:'Part 1: 8 - 5 = 3 more rolls. Part 2: 3 rolls × $5 = $15!',
+        steps:[
+          { prompt:'Part 1: First, how many MORE rolls does Leo have than Max? (8 - 5)', ch:['2 rolls','3 rolls','5 rolls','13 rolls'], a:'3 rolls', badge:'✅ 3 more rolls' },
+          { prompt:'Part 2: Each of those 3 extra rolls is worth $5. How much money is 3 × $5?', ch:['$8','$10','$15','$25'], a:'$15', badge:'✅ $15 more' },
+          { prompt:'Part 3: Put both answers together!', ch:['3 rolls and $10','3 rolls and $15','5 rolls and $25','13 rolls and $65'], a:'3 rolls and $15', badge:'✅ 3 rolls and $15' }
+        ]
+      },
+      { id:'Q35', c:'two_step', priority:true, q:'Ava makes 7 bracelets using 6 beads each and 5 rings using 2 beads each. How many beads does she use in all?', ch:['52','42','62','47'], a:'52', hint:'Bracelets: 7 × 6 = 42. Rings: 5 × 2 = 10. Combine: 42 + 10 = 52!',
+        steps:[
+          { prompt:'Part 1: First, find the beads in 7 bracelets (6 beads each): 7 × 6 = ?', ch:['36','42','48','13'], a:'42', badge:'✅ Bracelets = 42' },
+          { prompt:'Part 2: Next, find the beads in 5 rings (2 beads each): 5 × 2 = ?', ch:['7','10','12','15'], a:'10', badge:'✅ Rings = 10' },
+          { prompt:'Part 3: Now combine them! What is 42 + 10?', ch:['52','42','62','47'], a:'52', badge:'✅ 52 beads in all' }
+        ]
+      },
+      { id:'Q49', c:'two_step', q:'A classroom has 5 rows of 8 desks. There are 26 students, each using one desk. How many desks are there, and how many are empty?', ch:['40 desks; 16 empty','35 desks; 9 empty','40 desks; 14 empty','40 desks; 26 empty'], a:'40 desks; 14 empty', hint:'Part 1: 5 × 8 = 40 desks. Part 2: 40 - 26 = 14 empty desks!',
+        steps:[
+          { prompt:'Part 1: Find the total desks in 5 rows of 8 (5 × 8 = ?)', ch:['35','40','45','13'], a:'40', badge:'✅ 40 total desks' },
+          { prompt:'Part 2: 26 desks have students. How many are empty? (40 - 26)', ch:['14','16','24','26'], a:'14', badge:'✅ 14 empty' },
+          { prompt:'Part 3: Choose the complete answer!', ch:['40 desks; 16 empty','35 desks; 9 empty','40 desks; 14 empty','40 desks; 26 empty'], a:'40 desks; 14 empty', badge:'✅ 40 desks; 14 empty' }
+        ]
+      },
+      { id:'Q50', c:'two_step', q:'A bakery has 7 cartons of eggs with 6 eggs in each. It uses 30 eggs. Which shows how to find the eggs left?', ch:['Multiply 7 by 6, then add 30.','Multiply 7 by 6, then subtract 30.','Multiply 7 by 30, then subtract 6.','Divide 30 by 6, then add 7.'], a:'Multiply 7 by 6, then subtract 30.', hint:'7 cartons of 6 means multiply 7 × 6; "uses 30" means subtract 30!',
+        steps:[
+          { prompt:'Part 1: How do we find the total eggs in 7 cartons with 6 eggs each?', ch:['Multiply 7 by 6','Add 7 and 6','Divide 30 by 6','Multiply 7 by 30'], a:'Multiply 7 by 6', badge:'✅ Step 1: 7 × 6' },
+          { prompt:'Part 2: The bakery USES 30 eggs. Should we add 30 or subtract 30?', ch:['Subtract 30','Add 30','Multiply by 30','Divide by 30'], a:'Subtract 30', badge:'✅ Step 2: − 30' },
+          { prompt:'Part 3: Pick the matching sentence!', ch:['Multiply 7 by 6, then add 30.','Multiply 7 by 6, then subtract 30.','Multiply 7 by 30, then subtract 6.','Divide 30 by 6, then add 7.'], a:'Multiply 7 by 6, then subtract 30.', badge:'✅ Got it!' }
+        ]
+      },
+      { id:'TS1', c:'two_step', priority:true, q:'Mia has 9 packs of stickers. Sam has 6 packs. Each pack has 5 stickers. How many more packs and how many more stickers does Mia have?', ch:['3 packs and 15 stickers','3 packs and 10 stickers','15 packs and 75 stickers','6 packs and 30 stickers'], a:'3 packs and 15 stickers', hint:'Part 1: 9 - 6 = 3 more packs. Part 2: 3 × 5 = 15 more stickers!',
+        steps:[
+          { prompt:'Part 1: How many MORE packs does Mia have? (9 - 6)', ch:['2 packs','3 packs','4 packs','15 packs'], a:'3 packs', badge:'✅ 3 more packs' },
+          { prompt:'Part 2: Each pack has 5 stickers. What is 3 × 5?', ch:['8','10','15','20'], a:'15', badge:'✅ 15 more stickers' },
+          { prompt:'Part 3: Put both answers together!', ch:['3 packs and 15 stickers','3 packs and 10 stickers','15 packs and 75 stickers','6 packs and 30 stickers'], a:'3 packs and 15 stickers', badge:'✅ Complete!' }
+        ]
+      },
+      { id:'TS2', c:'two_step', priority:true, q:'Zoe makes 4 necklaces using 8 beads each and 3 bracelets using 5 beads each. How many beads does she use in all?', ch:['32','47','45','52'], a:'47', hint:'Necklaces: 4 × 8 = 32. Bracelets: 3 × 5 = 15. Add: 32 + 15 = 47!',
+        steps:[
+          { prompt:'Part 1: Find beads in 4 necklaces (8 beads each): 4 × 8 = ?', ch:['24','32','36','12'], a:'32', badge:'✅ Necklaces = 32' },
+          { prompt:'Part 2: Find beads in 3 bracelets (5 beads each): 3 × 5 = ?', ch:['8','15','20','12'], a:'15', badge:'✅ Bracelets = 15' },
+          { prompt:'Part 3: Combine them! 32 + 15 = ?', ch:['32','47','45','52'], a:'47', badge:'✅ 47 beads' }
+        ]
+      },
+      { id:'TS3', c:'two_step', priority:true, q:'A baker puts 6 trays of 4 cupcakes in the oven. Customers buy 15 cupcakes. How many cupcakes are left?', ch:['9','24','39','11'], a:'9', hint:'Part 1: 6 × 4 = 24 cupcakes. Part 2: 24 - 15 = 9 left!',
+        steps:[
+          { prompt:'Part 1: Find total cupcakes baked (6 trays of 4): 6 × 4 = ?', ch:['10','20','24','28'], a:'24', badge:'✅ Baked = 24' },
+          { prompt:'Part 2: Customers buy 15 cupcakes. What is 24 - 15?', ch:['9','11','19','39'], a:'9', badge:'✅ 9 left' }
+        ]
+      },
+      { id:'TS4', c:'two_step', priority:true, q:'Sofia practices piano 5 days for 6 minutes each, and 2 days for 10 minutes each. How many minutes did she practice in all?', ch:['30','40','50','60'], a:'50', hint:'Part 1: 5 × 6 = 30. Part 2: 2 × 10 = 20. Total: 30 + 20 = 50!',
+        steps:[
+          { prompt:'Part 1: First 5 days (6 minutes each): 5 × 6 = ?', ch:['11','25','30','35'], a:'30', badge:'✅ First = 30 min' },
+          { prompt:'Part 2: Next 2 days (10 minutes each): 2 × 10 = ?', ch:['12','20','25','30'], a:'20', badge:'✅ Next = 20 min' },
+          { prompt:'Part 3: Add them together! 30 + 20 = ?', ch:['30','40','50','60'], a:'50', badge:'✅ 50 minutes' }
+        ]
+      },
+      { id:'TS5', c:'two_step', priority:true, q:'A gymnastics coach sets up 4 rows of 5 mats, plus 3 extra mats on the side. How many mats are there in all?', ch:['12','20','23','27'], a:'23', hint:'Part 1: 4 × 5 = 20 mats. Part 2: 20 + 3 = 23 mats!',
+        steps:[
+          { prompt:'Part 1: Mats in 4 rows of 5: 4 × 5 = ?', ch:['9','15','20','25'], a:'20', badge:'✅ Rows = 20' },
+          { prompt:'Part 2: Add the 3 extra mats! 20 + 3 = ?', ch:['12','20','23','27'], a:'23', badge:'✅ 23 mats' }
+        ]
+      },
+      { id:'TS6', c:'two_step', priority:true, q:'Ella has 7 boxes of crayons. Ben has 3 boxes. Each box has 4 crayons. How many more boxes and how many more crayons does Ella have?', ch:['4 boxes and 16 crayons','4 boxes and 12 crayons','10 boxes and 40 crayons','3 boxes and 12 crayons'], a:'4 boxes and 16 crayons', hint:'Part 1: 7 - 3 = 4 more boxes. Part 2: 4 × 4 = 16 more crayons!',
+        steps:[
+          { prompt:'Part 1: How many MORE boxes does Ella have? (7 - 3)', ch:['3 boxes','4 boxes','5 boxes','10 boxes'], a:'4 boxes', badge:'✅ 4 more boxes' },
+          { prompt:'Part 2: Each box has 4 crayons. What is 4 × 4?', ch:['8','12','16','20'], a:'16', badge:'✅ 16 more crayons' },
+          { prompt:'Part 3: Pick the complete answer!', ch:['4 boxes and 16 crayons','4 boxes and 12 crayons','10 boxes and 40 crayons','3 boxes and 12 crayons'], a:'4 boxes and 16 crayons', badge:'✅ Complete!' }
+        ]
+      },
+      { id:'TS7', c:'two_step', priority:true, q:'Noah buys 6 packs of 5 glitter stars. He uses 12 stars on his fort. How many stars are left?', ch:['18','30','42','22'], a:'18', hint:'Part 1: 6 × 5 = 30 stars. Part 2: 30 - 12 = 18 left!',
+        steps:[
+          { prompt:'Part 1: Total stars in 6 packs of 5: 6 × 5 = ?', ch:['11','25','30','35'], a:'30', badge:'✅ Total = 30' },
+          { prompt:'Part 2: He uses 12 stars. What is 30 - 12?', ch:['18','22','28','42'], a:'18', badge:'✅ 18 left' }
+        ]
+      },
+      { id:'TS8', c:'two_step', priority:true, q:'Lily paints 3 canvases with 7 stars each and 4 canvases with 5 stars each. How many stars did she paint in all?', ch:['21','41','38','45'], a:'41', hint:'First: 3 × 7 = 21. Second: 4 × 5 = 20. Add: 21 + 20 = 41!',
+        steps:[
+          { prompt:'Part 1: Stars on 3 canvases (7 each): 3 × 7 = ?', ch:['10','18','21','24'], a:'21', badge:'✅ First = 21' },
+          { prompt:'Part 2: Stars on 4 canvases (5 each): 4 × 5 = ?', ch:['9','15','20','25'], a:'20', badge:'✅ Second = 20' },
+          { prompt:'Part 3: Add them! 21 + 20 = ?', ch:['21','41','38','45'], a:'41', badge:'✅ 41 stars' }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. PERSISTENT ADAPTIVE STATE & ACTIVE TIME TRACKER
+    // =========================================================================
+    const STORE_KEY = 'starlight_math_adaptive_v2';
+
+    let state = {
+      stars: 0,
+      dotPadCountsAsHelp: false,
+      pianoOverride: false,
+      concepts: {},      // per concept: { independentCorrect, mastered, weight, scaffoldMode, cleanScaffoldStreak, withHint, missed, hintsUsed, scaffoldCompleted, dotPadUses, totalSec, attempts }
+      historyLog: [],    // [{ concept, q, action, dotUsed, time }]
+      sessions: [],      // [{ date, startTime, endTime, activeSec, qs, indep }]
+      allTimeSec: 0
+    };
+
+    // Active session tracker (pauses if inactive > 90s)
+    let session = {
+      startClock: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      dateStr: new Date().toLocaleDateString(),
+      activeSec: 0,
+      qs: 0,
+      indep: 0,
+      lastActivity: Date.now()
+    };
+
+    function markActivity() { session.lastActivity = Date.now(); }
+    ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, markActivity, { passive: true }));
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && (Date.now() - session.lastActivity) < 90000) {
+        session.activeSec += 1;
+        state.allTimeSec += 1;
+        if (session.activeSec % 15 === 0) saveState(false);
+      }
+    }, 1000);
+
+    function initConceptDefaults() {
+      CONCEPTS.forEach(c => {
+        if (!state.concepts[c.id]) {
+          state.concepts[c.id] = {
+            independentCorrect: 0,
+            mastered: false,
+            weight: c.initWeight,
+            scaffoldMode: c.initScaffold,
+            cleanScaffoldStreak: 0,
+            withHint: 0,
+            missed: 0,
+            hintsUsed: 0,
+            scaffoldCompleted: 0,
+            dotPadUses: 0,
+            totalSec: 0,
+            attempts: 0
+          };
+        }
+      });
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (e) {}
+      initConceptDefaults();
+    }
+
+    function saveState(refreshUI = true) {
+      // Update or append today's live session entry
+      const nowClock = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const liveEntry = {
+        date: session.dateStr,
+        startTime: session.startClock,
+        endTime: nowClock,
+        activeSec: session.activeSec,
+        qs: session.qs,
+        indep: session.indep,
+        _liveId: session.startClock + '_' + session.dateStr
+      };
+      const idx = state.sessions.findIndex(s => s._liveId === liveEntry._liveId);
+      if (idx >= 0) state.sessions[idx] = liveEntry;
+      else if (session.activeSec >= 5 || session.qs > 0) state.sessions.unshift(liveEntry);
+      if (state.sessions.length > 30) state.sessions.pop();
+
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+      if (refreshUI) renderHome();
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+
+    // =========================================================================
+    // 6. HOME SCREEN & MURAL RENDERING
+    // =========================================================================
+    function masteredCount() {
+      return CONCEPTS.filter(c => state.concepts[c.id].mastered).length;
+    }
+
+    function isPianoUnlocked() {
+      return state.pianoOverride || masteredCount() === CONCEPTS.length;
+    }
+
+    function renderHome() {
+      document.getElementById('hdr-stars').textContent = state.stars;
+      const mCount = masteredCount();
+
+      // Hero Status
+      const heroPill = document.getElementById('hero-status-pill');
+      const heroBtn = document.getElementById('btn-hero-start');
+      if (mCount === CONCEPTS.length) {
+        heroPill.textContent = '🏆 ALL 7 SKILLS MASTERED!';
+        heroBtn.textContent = '🎉 Play Victory Mix!';
+      } else {
+        const activeLeft = CONCEPTS.length - mCount;
+        heroPill.textContent = `✨ ${activeLeft} Skill${activeLeft > 1 ? 's' : ''} Active • ${mCount} Mastered`;
+        heroBtn.textContent = '🚀 Start Adaptive Quest!';
+      }
+
+      // Mural pieces & locks
+      document.getElementById('mural-heading').textContent = `🎨 Starlight Mural (${mCount} / 7 Mastered)`;
+      const locksEl = document.getElementById('mural-locks');
+      locksEl.innerHTML = '';
+
+      CONCEPTS.forEach(c => {
+        const cs = state.concepts[c.id];
+        const piece = document.getElementById(`mural-${c.id}`);
+        if (piece) {
+          if (cs.mastered) {
+            piece.setAttribute('opacity', '1');
+            piece.style.filter = 'drop-shadow(0 0 8px rgba(253,224,71,0.85))';
+          } else if (cs.attempts > 0 || cs.scaffoldCompleted > 0) {
+            piece.setAttribute('opacity', '0.62');
+            piece.style.filter = 'none';
+          } else {
+            piece.setAttribute('opacity', '0.18');
+            piece.style.filter = 'none';
+          }
+        }
+        const pip = document.createElement('span');
+        pip.className = `lock-pip ${cs.mastered ? 'mastered' : ''}`;
+        pip.title = `${c.name}: ${cs.mastered ? 'MASTERED' : cs.independentCorrect + '/3'}`;
+        pip.textContent = cs.mastered ? '⭐' : '🔒';
+        locksEl.appendChild(pip);
+      });
+
+      // Piano button
+      const pBtn = document.getElementById('btn-piano');
+      if (isPianoUnlocked()) {
+        pBtn.className = 'btn-3d btn-piano-unlocked';
+        pBtn.textContent = '🎹 Play Grand Finale Rainbow Piano!';
+      } else {
+        pBtn.className = 'btn-3d btn-piano-locked';
+        pBtn.textContent = `🔒 Master All 7 Skills for Piano (${mCount}/7)`;
+      }
+
+      // 7 Concept Station Cards
+      const grid = document.getElementById('stations-grid');
+      grid.innerHTML = '';
+      CONCEPTS.forEach(c => {
+        const cs = state.concepts[c.id];
+        const starsStr = '⭐'.repeat(cs.independentCorrect) + '☆'.repeat(3 - cs.independentCorrect);
+
+        let badgeClass = 'badge-building', badgeText = 'Building Skills ✨';
+        if (cs.mastered) { badgeClass = 'badge-mastered'; badgeText = 'MASTERED 🏆'; }
+        else if (cs.scaffoldMode) { badgeClass = 'badge-scaffold'; badgeText = 'Step-by-Step Builder 🧩'; }
+        else if (cs.weight >= 5) { badgeClass = 'badge-priority'; badgeText = 'Needs Practice 🔥'; }
+
+        const card = document.createElement('button');
+        card.className = `station-card ${cs.mastered ? 'is-mastered' : ''}`;
+        card.onclick = () => startStationQuest(c.id);
+        card.innerHTML = `
+          <div class="st-top">
+            <div class="st-icon">${c.icon}</div>
+            <span class="mode-badge ${badgeClass}">${badgeText}</span>
+          </div>
+          <div>
+            <div class="st-name">${c.name}</div>
+            <div class="st-desc">${c.desc}</div>
+          </div>
+          <div class="st-footer">
+            <span class="mastery-stars">${starsStr}</span>
+            <span style="color:#FDE047;">Practice →</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function showView(v) {
+      ['home', 'quiz', 'celeb'].forEach(id => document.getElementById(`view-${id}`).classList.add('hidden'));
+      document.getElementById(`view-${v}`).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (v === 'home') renderHome();
+    }
+
+    // =========================================================================
+    // 7. ADAPTIVE ENGINE & SCAFFOLDED QUIZ RUNNER
+    // =========================================================================
+    let round = {
+      type: 'adaptive', // 'adaptive' or conceptId
+      queue: [],
+      idx: 0,
+      stars: 0,
+      indepWins: 0,
+      levelUpMsg: '',
+      masteredMsg: ''
+    };
+
+    let qState = {
+      q: null,
+      inScaffold: false,
+      stepIdx: 0,
+      pinned: [],
+      neededHelp: false,
+      usedHint: false,
+      usedDotPad: false,
+      firstWrong: null,
+      startedAt: 0
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickWeightedConcept(excludeIds = []) {
+      let pool = CONCEPTS.filter(c => !state.concepts[c.id].mastered);
+      if (pool.length === 0) pool = [...CONCEPTS]; // Victory Mix if all 7 mastered
+      const totalWeight = pool.reduce((sum, c) => sum + Math.max(1, state.concepts[c.id].weight), 0);
+      let r = Math.random() * totalWeight;
+      for (const c of pool) {
+        r -= Math.max(1, state.concepts[c.id].weight);
+        if (r <= 0) return c.id;
+      }
+      return pool[0].id;
+    }
+
+    function pickQuestionForConcept(cId, usedQIds) {
+      const cs = state.concepts[cId];
+      let pool = QUESTIONS.filter(q => q.c === cId && !usedQIds.includes(q.id));
+      if (pool.length === 0) pool = QUESTIONS.filter(q => q.c === cId);
+      // If in scaffold mode, strongly prefer questions that have interactive steps
+      if (cs.scaffoldMode) {
+        const stepped = pool.filter(q => q.steps && q.steps.length > 0);
+        if (stepped.length > 0) pool = stepped;
+      }
+      const priority = pool.filter(q => q.priority);
+      if (priority.length > 0 && Math.random() < 0.72) {
+        return priority[Math.floor(Math.random() * priority.length)];
+      }
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function startAdaptiveQuest() {
+      SFX.pop();
+      const used = [];
+      const queue = [];
+      for (let i = 0; i < 5; i++) {
+        const cId = pickWeightedConcept();
+        const q = pickQuestionForConcept(cId, used);
+        used.push(q.id);
+        queue.push(q);
+      }
+      round = { type: 'adaptive', queue, idx: 0, stars: 0, indepWins: 0, levelUpMsg: '', masteredMsg: '' };
+      document.getElementById('quiz-mode-label').textContent = '⭐ Super Star Adaptive Quest';
+      showView('quiz');
+      loadQuestion(round.queue[0]);
+    }
+
+    function startStationQuest(cId) {
+      SFX.pop();
+      const used = [];
+      const queue = [];
+      for (let i = 0; i < 5; i++) {
+        const q = pickQuestionForConcept(cId, used);
+        used.push(q.id);
+        queue.push(q);
+      }
+      const cObj = CONCEPTS.find(x => x.id === cId);
+      round = { type: cId, queue, idx: 0, stars: 0, indepWins: 0, levelUpMsg: '', masteredMsg: '' };
+      document.getElementById('quiz-mode-label').textContent = `${cObj.icon} ${cObj.name}`;
+      showView('quiz');
+      loadQuestion(round.queue[0]);
+    }
+
+    function replayRound() {
+      if (round.type === 'adaptive') startAdaptiveQuest();
+      else startStationQuest(round.type);
+    }
+
+    function loadQuestion(q) {
+      const cs = state.concepts[q.c];
+      const useScaffold = cs.scaffoldMode && q.steps && q.steps.length > 0;
+
+      qState = {
+        q,
+        inScaffold: useScaffold,
+        stepIdx: 0,
+        pinned: [],
+        neededHelp: false,
+        usedHint: false,
+        usedDotPad: false,
+        firstWrong: null,
+        startedAt: Date.now()
+      };
+
+      // Progress bar
+      const n = round.idx + 1;
+      document.getElementById('quiz-q-counter').textContent = `Question ${n} of ${round.queue.length}`;
+      document.getElementById('quiz-progress-fill').style.width = `${(n / round.queue.length) * 100}%`;
+
+      // Reset Dot Pad and auto-open for scaffolded or visual problems
+      clearDotPad(true);
+      const padEl = document.getElementById('dot-pad');
+      if (useScaffold || q.c === 'groups_arrays' || q.c === 'power_10' || q.c === 'two_step') {
+        padEl.classList.remove('hidden');
+      } else {
+        padEl.classList.add('hidden');
+      }
+
+      renderActivePrompt();
+    }
+
+    function renderActivePrompt() {
+      const q = qState.q;
+      const cObj = CONCEPTS.find(x => x.id === q.c);
+
+      document.getElementById('q-concept-pill').textContent = `${cObj.icon} ${cObj.name}`;
+      document.getElementById('q-mode-pill').textContent = qState.inScaffold
+        ? '🧩 Step-by-Step Builder'
+        : '⭐ Full Challenge (Counts for Mastery!)';
+
+      // Hide transient boxes
+      document.getElementById('strategy-panel').classList.add('hidden');
+      document.getElementById('coaching-box').classList.add('hidden');
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      // Break into steps button (only on Full Mode questions that have steps)
+      const breakBtn = document.getElementById('btn-break-steps');
+      if (!qState.inScaffold && q.steps && q.steps.length > 0) {
+        breakBtn.classList.remove('hidden');
+      } else {
+        breakBtn.classList.add('hidden');
+      }
+
+      // Visual
+      const visEl = document.getElementById('q-visual');
+      if (q.visual && VISUALS[q.visual]) {
+        visEl.innerHTML = VISUALS[q.visual]();
+        visEl.classList.remove('hidden');
+      } else {
+        visEl.innerHTML = '';
+        visEl.classList.add('hidden');
+      }
+
+      // Step Tracker & Story Box
+      const tracker = document.getElementById('step-tracker');
+      const pinnedEl = document.getElementById('pinned-badges');
+      const storyEl = document.getElementById('q-story-box');
+
+      let promptText = q.q;
+      let choicesList = q.ch;
+      let correctAns = q.a;
+
+      if (qState.inScaffold) {
+        tracker.classList.remove('hidden');
+        tracker.innerHTML = q.steps.map((s, i) => {
+          const cls = i < qState.stepIdx ? 'done' : (i === qState.stepIdx ? 'active' : '');
+          return `<span class="step-chip ${cls}">${i < qState.stepIdx ? '✅ ' : ''}Part ${i + 1}</span>`;
+        }).join('<span style="color:#94A3B8;font-weight:800;">→</span>');
+
+        if (qState.pinned.length > 0) {
+          pinnedEl.classList.remove('hidden');
+          pinnedEl.innerHTML = qState.pinned.map(b => `<span class="pinned-badge">${b}</span>`).join('');
+        } else {
+          pinnedEl.classList.add('hidden');
+        }
+
+        storyEl.classList.remove('hidden');
+        storyEl.textContent = q.q;
+
+        const step = q.steps[qState.stepIdx];
+        promptText = step.prompt;
+        choicesList = step.ch;
+        correctAns = step.a;
+      } else {
+        tracker.classList.add('hidden');
+        pinnedEl.classList.add('hidden');
+        storyEl.classList.add('hidden');
+      }
+
+      document.getElementById('q-prompt').textContent = promptText;
+
+      // Render Choices
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+      const displayChoices = q.keepOrder ? [...choicesList] : shuffle(choicesList);
+
+      displayChoices.forEach(text => {
+        const row = document.createElement('div');
+        row.className = 'choice-row';
+
+        const mainBtn = document.createElement('button');
+        mainBtn.className = 'choice-main';
+        mainBtn.innerHTML = `<span class="choice-label">${text}</span>`;
+        mainBtn.onclick = () => handleChoiceTap(row, mainBtn, text, correctAns);
+
+        const crossBtn = document.createElement('button');
+        crossBtn.className = 'choice-cross';
+        crossBtn.title = 'Cross out this choice';
+        crossBtn.textContent = '✕';
+        crossBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (mainBtn.disabled) return;
+          SFX.pop();
+          row.classList.toggle('choice-crossed');
+        };
+
+        row.appendChild(mainBtn);
+        row.appendChild(crossBtn);
+        grid.appendChild(row);
+      });
+    }
+
+    function breakCurrentIntoSteps() {
+      SFX.pop();
+      qState.neededHelp = true;
+      qState.usedHint = true;
+      qState.inScaffold = true;
+      qState.stepIdx = 0;
+      qState.pinned = [];
+      state.concepts[qState.q.c].hintsUsed += 1;
+      state.concepts[qState.q.c].weight = Math.min(9, state.concepts[qState.q.c].weight + 2);
+      logHelpOrMiss('Broke into Part 1 & Part 2');
+      saveState(false);
+      renderActivePrompt();
+    }
+
+    function openStrategySwitcher() {
+      SFX.pop();
+      if (!qState.usedHint) {
+        qState.usedHint = true;
+        qState.neededHelp = true;
+        const cs = state.concepts[qState.q.c];
+        cs.hintsUsed += 1;
+        cs.weight = Math.min(9, cs.weight + 2);
+        if (qState.q.steps && qState.q.steps.length > 0 && !cs.scaffoldMode) {
+          cs.scaffoldMode = true;
+          cs.cleanScaffoldStreak = 0;
+        }
+        logHelpOrMiss('Asked for Hint / Strategy');
+        saveState(false);
+      }
+
+      const q = qState.q;
+      const strategies = [
+        { name: '💡 Quick Clue', body: q.hint },
+        { name: '🔵 Dot Pad Tip', body: 'Open the Dot Counter Pad below! Use + New Group Box for equal groups, or tap +5 / +10 Dots to skip-count cleanly.' },
+        { name: '🔁 Reverse / Check Trick', body: 'Multiplication & Division are opposites! If stuck on division, flip it to multiplication. On comparisons (<, >, =), solve BOTH sides first.' }
+      ];
+
+      const tabsEl = document.getElementById('strat-tabs');
+      const bodyEl = document.getElementById('strat-body');
+      tabsEl.innerHTML = '';
+
+      strategies.forEach((s, i) => {
+        const b = document.createElement('button');
+        b.className = `strat-tab ${i === 0 ? 'active' : ''}`;
+        b.textContent = s.name;
+        b.onclick = () => {
+          SFX.pop();
+          tabsEl.querySelectorAll('.strat-tab').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          bodyEl.textContent = s.body;
+        };
+        tabsEl.appendChild(b);
+      });
+      bodyEl.textContent = strategies[0].body;
+      document.getElementById('strategy-panel').classList.remove('hidden');
+    }
+
+    function logHelpOrMiss(actionText) {
+      state.historyLog.unshift({
+        concept: qState.q.c,
+        q: qState.q.q,
+        action: actionText,
+        dotUsed: qState.usedDotPad,
+        time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      });
+      if (state.historyLog.length > 60) state.historyLog.pop();
+    }
+
+    function handleChoiceTap(row, mainBtn, tappedText, correctAns) {
+      if (mainBtn.disabled) return;
+      const q = qState.q;
+      const cs = state.concepts[q.c];
+
+      if (tappedText === correctAns) {
+        // Lock choices
+        document.querySelectorAll('.choice-main').forEach(b => b.disabled = true);
+        row.classList.remove('choice-crossed');
+        row.classList.add('choice-correct');
+        SFX.correct();
+        spawnConfetti(row, 16);
+
+        // If inside a multi-part scaffold and more parts remain:
+        if (qState.inScaffold && qState.stepIdx < q.steps.length - 1) {
+          qState.pinned.push(q.steps[qState.stepIdx].badge);
+          qState.stepIdx += 1;
+          document.getElementById('feedback-title').textContent = `Nice! ${q.steps[qState.stepIdx - 1].badge}`;
+          document.getElementById('feedback-sub').textContent = `Ready for Part ${qState.stepIdx + 1}!`;
+          document.getElementById('btn-next-q').textContent = `Go to Part ${qState.stepIdx + 1} →`;
+          document.getElementById('feedback-box').classList.remove('hidden');
+          return;
+        }
+
+        // Completed the full question (or final step of scaffold)
+        const elapsed = Math.min(180, Math.max(1, Math.round((Date.now() - qState.startedAt) / 1000)));
+        cs.totalSec += elapsed;
+        cs.attempts += 1;
+        session.qs += 1;
+
+        const dotCounts = state.dotPadCountsAsHelp && qState.usedDotPad;
+        const cleanIndependent = !qState.inScaffold && !qState.neededHelp && !dotCounts;
+
+        let starsWon = cleanIndependent ? 2 : 1;
+        state.stars += starsWon;
+        round.stars += starsWon;
+
+        let subMsg = '';
+
+        if (qState.inScaffold) {
+          cs.scaffoldCompleted += 1;
+          if (!qState.neededHelp) {
+            cs.cleanScaffoldStreak += 1;
+            subMsg = `Awesome step-by-step work! (${cs.cleanScaffoldStreak}/2 clean builder rounds to Level Up!)`;
+            if (cs.cleanScaffoldStreak >= 2) {
+              cs.scaffoldMode = false;
+              cs.cleanScaffoldStreak = 0;
+              round.levelUpMsg = `🚀 Level Up! You mastered the steps for ${CONCEPTS.find(x => x.id === q.c).name}—now try a Full Challenge!`;
+              subMsg = '🚀 LEVEL UP! Next time you are ready for the Full Challenge!';
+            }
+          } else {
+            cs.cleanScaffoldStreak = 0;
+            subMsg = 'Great job sticking with the steps!';
+          }
+        } else if (cleanIndependent) {
+          session.indep += 1;
+          round.indepWins += 1;
+          cs.independentCorrect = Math.min(3, cs.independentCorrect + 1);
+          cs.weight = Math.max(1, cs.weight - 1);
+          subMsg = `Independent Mastery Star! (${cs.independentCorrect}/3)`;
+
+          if (cs.independentCorrect >= 3 && !cs.mastered) {
+            cs.mastered = true;
+            cs.weight = 0;
+            round.masteredMsg = `🏆 MASTERED: ${CONCEPTS.find(x => x.id === q.c).name}! Its mural piece is now gleaming GOLD!`;
+            subMsg = '🏆 SKILL MASTERED! Retired from Adaptive Quest!';
+            spawnConfetti(document.body, 40);
+          }
+        } else {
+          cs.withHint += 1;
+          subMsg = 'Correct! (Used a hint/help—try one without help next time for a Mastery Star!)';
+        }
+
+        saveState(false);
+        document.getElementById('hdr-stars').textContent = state.stars;
+        document.getElementById('feedback-title').textContent = `Awesome! +${starsWon} Star${starsWon > 1 ? 's' : ''}!`;
+        document.getElementById('feedback-sub').textContent = subMsg;
+        document.getElementById('btn-next-q').textContent = (round.idx === round.queue.length - 1) ? 'Finish Round 🎉' : 'Next Question →';
+        document.getElementById('feedback-box').classList.remove('hidden');
+      } else {
+        // Wrong tap
+        SFX.wrong();
+        mainBtn.disabled = true;
+        row.classList.add('choice-wrong', 'animate-shake');
+
+        if (!qState.neededHelp) {
+          qState.neededHelp = true;
+          qState.firstWrong = tappedText;
+          cs.missed += 1;
+          cs.weight = Math.min(9, cs.weight + 3);
+          if (q.steps && q.steps.length > 0 && !cs.scaffoldMode) {
+            cs.scaffoldMode = true;
+            cs.cleanScaffoldStreak = 0;
+          }
+          logHelpOrMiss(`Tapped "${tappedText}" first (Correct: ${correctAns})`);
+          saveState(false);
+        }
+
+        document.getElementById('coaching-text').textContent = q.hint;
+        document.getElementById('coaching-box').classList.remove('hidden');
+      }
+    }
+
+    function advanceAfterCorrect() {
+      SFX.pop();
+      const q = qState.q;
+      // If we just finished Part 1/2 of a scaffold and are moving to the next part:
+      if (qState.inScaffold && qState.pinned.length === qState.stepIdx && qState.stepIdx < q.steps.length && document.getElementById('btn-next-q').textContent.includes('Go to Part')) {
+        renderActivePrompt();
+        return;
+      }
+
+      if (round.idx < round.queue.length - 1) {
+        round.idx += 1;
+        loadQuestion(round.queue[round.idx]);
+      } else {
+        finishRound();
+      }
+    }
+
+    function finishRound() {
+      SFX.fanfare();
+      spawnConfetti(document.body, 42);
+      saveState(true);
+
+      document.getElementById('celeb-stars').textContent = `+${round.stars} ⭐`;
+      document.getElementById('celeb-indep').textContent = `${round.indepWins} / ${round.queue.length}`;
+      document.getElementById('celeb-desc').textContent = 'You powered through 5 adaptive math challenges!';
+
+      const banner = document.getElementById('celeb-banner');
+      if (masteredCount() === CONCEPTS.length) {
+        banner.textContent = '🎹 GRAND VICTORY! All 7 skills are MASTERED—your Rainbow Piano is unlocked on the Studio Home!';
+      } else if (round.masteredMsg) {
+        banner.textContent = round.masteredMsg;
+      } else if (round.levelUpMsg) {
+        banner.textContent = round.levelUpMsg;
+      } else {
+        banner.textContent = `🎨 ${masteredCount()} / 7 Mural Pieces Mastered! Keep earning 3 independent stars per skill!`;
+      }
+
+      showView('celeb');
+    }
+
+    // =========================================================================
+    // 8. ENHANCED INTERACTIVE DOT COUNTER PAD
+    // =========================================================================
+    let dotGroups = [0]; // array of counts per group box
+    let activeGroupIdx = 0;
+    let dotHistory = [];
+    let hideDotTotal = false;
+
+    function toggleDotPad() {
+      SFX.pop();
+      document.getElementById('dot-pad').classList.toggle('hidden');
+      renderDotPad();
+    }
+
+    function recordDotUsage() {
+      if (qState.q && !qState.usedDotPad) {
+        qState.usedDotPad = true;
+        state.concepts[qState.q.c].dotPadUses += 1;
+      }
+    }
+
+    function addDots(amount) {
+      SFX.pop();
+      recordDotUsage();
+      dotHistory.push({ type: 'add', grp: activeGroupIdx, amount });
+      dotGroups[activeGroupIdx] = Math.min(60, dotGroups[activeGroupIdx] + amount);
+      renderDotPad();
+    }
+
+    function addDotGroup() {
+      if (dotGroups.length >= 12) return;
+      SFX.pop();
+      recordDotUsage();
+      dotGroups.push(0);
+      activeGroupIdx = dotGroups.length - 1;
+      dotHistory.push({ type: 'newGroup' });
+      renderDotPad();
+    }
+
+    function undoDotAction() {
+      if (dotHistory.length === 0) return;
+      SFX.pop();
+      const last = dotHistory.pop();
+      if (last.type === 'add') {
+        dotGroups[last.grp] = Math.max(0, dotGroups[last.grp] - last.amount);
+      } else if (last.type === 'newGroup' && dotGroups.length > 1) {
+        dotGroups.pop();
+        activeGroupIdx = Math.min(activeGroupIdx, dotGroups.length - 1);
+      }
+      renderDotPad();
+    }
+
+    function clearDotPad(silent = false) {
+      if (!silent) SFX.pop();
+      dotGroups = [0];
+      activeGroupIdx = 0;
+      dotHistory = [];
+      renderDotPad();
+    }
+
+    function toggleDotTotalVisibility() {
+      SFX.pop();
+      hideDotTotal = !hideDotTotal;
+      renderDotPad();
+    }
+
+    function renderDotPad() {
+      const area = document.getElementById('dot-groups-area');
+      const total = dotGroups.reduce((a, b) => a + b, 0);
+      document.getElementById('dot-total-text').textContent = hideDotTotal ? 'Total: ???' : `Total: ${total}`;
+
+      const colors = ['#0284C7', '#14B8A6', '#8B5CF6', '#F43F5E', '#F59E0B'];
+      area.innerHTML = '';
+
+      dotGroups.forEach((count, idx) => {
+        const box = document.createElement('div');
+        box.className = `dot-group-box ${idx === activeGroupIdx ? 'active-group' : ''}`;
+        box.onclick = () => { activeGroupIdx = idx; renderDotPad(); };
+
+        // Render neat 5-dot clusters
+        let clustersHtml = '';
+        let rem = count;
+        let clusterIdx = 0;
+        while (rem > 0) {
+          const take = Math.min(5, rem);
+          const col = colors[(idx + clusterIdx) % colors.length];
+          clustersHtml += `<span class="dot-cluster-5">${`<span class="dot-pip" style="background:${col};"></span>`.repeat(take)}</span>`;
+          rem -= take;
+          clusterIdx++;
+        }
+
+        box.innerHTML = `
+          <div class="dot-group-lbl">
+            <span>Box ${idx + 1}</span>
+            <span>${hideDotTotal ? '?' : count}</span>
+          </div>
+          <div class="dot-clusters">${clustersHtml || '<span style="font-size:0.72rem;color:#94A3B8;">Empty</span>'}</div>
+        `;
+        area.appendChild(box);
+      });
+
+      const nonEmpty = dotGroups.filter(n => n > 0);
+      document.getElementById('dot-expr').textContent = (!hideDotTotal && nonEmpty.length > 1)
+        ? `Groups: ${nonEmpty.join(' + ')} = ${total}`
+        : '';
+    }
+
+    // =========================================================================
+    // 9. GRAND FINALE RAINBOW PIANO (10 Keys: C4 to E5)
+    // =========================================================================
+    const PIANO_KEYS = [
+      { l:'C', f:261.63, bg:'#F43F5E' }, { l:'D', f:293.66, bg:'#FB923C' },
+      { l:'E', f:329.63, bg:'#FBBF24' }, { l:'F', f:349.23, bg:'#34D399' },
+      { l:'G', f:392.00, bg:'#2DD4BF' }, { l:'A', f:440.00, bg:'#38BDF8' },
+      { l:'B', f:493.88, bg:'#818CF8' }, { l:'C2', f:523.25, bg:'#A855F7' },
+      { l:'D2', f:587.33, bg:'#EC4899' }, { l:'E2', f:659.25, bg:'#F472B6' }
+    ];
+
+    function handlePianoClick() {
+      if (isPianoUnlocked()) openPianoModal();
+    }
+
+    function openPianoModal() {
+      const container = document.getElementById('piano-keys');
+      container.innerHTML = '';
+      PIANO_KEYS.forEach((k, idx) => {
+        const b = document.createElement('button');
+        b.id = `pkey-${idx}`;
+        b.className = 'piano-key';
+        b.style.background = k.bg;
+        b.textContent = k.l;
+        b.addEventListener('pointerdown', () => playPianoKey(idx));
+        container.appendChild(b);
+      });
+      document.getElementById('piano-modal').classList.remove('hidden');
+    }
+    function closePianoModal() { document.getElementById('piano-modal').classList.add('hidden'); }
+
+    function playPianoKey(idx) {
+      const k = PIANO_KEYS[idx];
+      tone(k.f, 0.45, 'triangle', 0.22, 0);
+      const el = document.getElementById(`pkey-${idx}`);
+      if (el) {
+        el.classList.add('lit');
+        setTimeout(() => el.classList.remove('lit'), 180);
+        const stage = document.getElementById('piano-stage');
+        const kr = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+        const note = document.createElement('span');
+        note.className = 'float-note';
+        note.textContent = ['🎵', '🎶', '✨', '⭐'][Math.floor(Math.random() * 4)];
+        note.style.left = `${kr.left - sr.left + kr.width / 2 - 12}px`;
+        note.style.top = `${kr.top - sr.top + 8}px`;
+        stage.appendChild(note);
+        setTimeout(() => note.remove(), 880);
+      }
+    }
+
+    function playPresetMelody(name) {
+      const seq = name === 'twinkle'
+        ? [[0,0],[0,240],[4,480],[4,720],[5,960],[5,1200],[4,1440],[3,1820],[3,2060],[2,2300],[2,2540],[1,2780],[1,3020],[0,3260]]
+        : [[0,0],[2,180],[4,360],[7,540],[4,760],[7,960],[9,1220]];
+      seq.forEach(([idx, ms]) => setTimeout(() => playPianoKey(idx), ms));
+    }
+
+    // =========================================================================
+    // 10. PARENT PEEK 4-TAB DASHBOARD & POSTER MODAL
+    // =========================================================================
+    let activePTab = 'time';
+
+    function openPosterModal() { SFX.pop(); document.getElementById('poster-modal').classList.remove('hidden'); }
+    function closePosterModal() { document.getElementById('poster-modal').classList.add('hidden'); }
+
+    function openParentModal() {
+      saveState(false);
+      switchParentTab(activePTab);
+      document.getElementById('parent-modal').classList.remove('hidden');
+    }
+    function closeParentModal() { document.getElementById('parent-modal').classList.add('hidden'); }
+
+    function switchParentTab(tab) {
+      activePTab = tab;
+      ['time', 'mastery', 'log', 'handson'].forEach(t => {
+        document.getElementById(`ptab-${t}`).classList.toggle('active', t === tab);
+      });
+      const body = document.getElementById('parent-body');
+
+      if (tab === 'time') {
+        const todayStr = new Date().toLocaleDateString();
+        const todaySec = state.sessions.filter(s => s.date === todayStr).reduce((a, b) => a + b.activeSec, 0);
+        body.innerHTML = `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:16px;">
+            <div style="background:#EEF2FF;border:2px solid #C7D2FE;border-radius:16px;padding:12px;">
+              <div style="font-size:0.75rem;font-weight:800;color:#4338CA;">TODAY'S ACTIVE TIME</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#1E1B4B;">${fmtTime(todaySec)}</div>
+            </div>
+            <div style="background:#ECFDF5;border:2px solid #A7F3D0;border-radius:16px;padding:12px;">
+              <div style="font-size:0.75rem;font-weight:800;color:#065F46;">ALL-TIME STUDY TIME</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.6rem;color:#064E3B;">${fmtTime(state.allTimeSec)}</div>
+            </div>
+            <div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px;">
+              <div style="font-size:0.75rem;font-weight:800;color:#92400E;">CURRENT SESSION</div>
+              <div style="font-family:'Fredoka',sans-serif;font-size:1.15rem;color:#78350F;">Started ${session.startClock}<br/>${fmtTime(session.activeSec)} active</div>
+            </div>
+          </div>
+          <h4 style="margin-bottom:8px;color:#334155;">Session History Log</h4>
+          ${state.sessions.length === 0
+            ? '<p style="font-size:0.86rem;color:#64748B;">No sessions logged yet.</p>'
+            : state.sessions.map(s => {
+                const acc = s.qs > 0 ? Math.round((s.indep / s.qs) * 100) : 0;
+                return `<div style="background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.84rem;font-weight:700;">
+                  <span>📅 ${s.date} (${s.startTime} – ${s.endTime})</span>
+                  <span>⏱️ ${fmtTime(s.activeSec)} &nbsp;|&nbsp; ${s.qs} Qs &nbsp;|&nbsp; ${acc}% Independent</span>
+                </div>`;
+              }).join('')}
+        `;
+      } else if (tab === 'mastery') {
+        body.innerHTML = `
+          <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:12px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;font-size:0.82rem;font-weight:800;">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" ${state.dotPadCountsAsHelp ? 'checked' : ''} onchange="state.dotPadCountsAsHelp=this.checked;saveState(false);" />
+              Count Dot Counter Pad as "Help"? (Default OFF — encourages showing work!)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#4F46E5;">
+              <input type="checkbox" ${state.pianoOverride ? 'checked' : ''} onchange="state.pianoOverride=this.checked;saveState(true);" />
+              Unlock Rainbow Piano Early
+            </label>
+          </div>
+          ${CONCEPTS.map(c => {
+            const cs = state.concepts[c.id];
+            const avg = cs.attempts > 0 ? Math.round(cs.totalSec / cs.attempts) : 0;
+            const status = cs.mastered ? 'MASTERED 🏆' : (cs.scaffoldMode ? 'Step-by-Step Builder 🧩' : (cs.weight >= 5 ? 'Needs Practice 🔥' : 'In Progress'));
+            return `<div style="background:#F8FAFC;border:1px solid #CBD5E1;border-radius:16px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <strong style="font-size:0.98rem;">${c.icon} ${c.name}</strong>
+                <span style="font-size:0.76rem;font-weight:800;padding:3px 10px;border-radius:999px;background:#E0E7FF;color:#3730A3;">${status} • ${cs.independentCorrect}/3</span>
+              </div>
+              <div style="font-size:0.78rem;color:#475569;font-weight:700;margin-bottom:8px;">
+                Independent: ${cs.independentCorrect} | With Hint: ${cs.withHint} | Missed: ${cs.missed} | Hints: ${cs.hintsUsed} | Builder Rounds: ${cs.scaffoldCompleted} | Dot Pad: ${cs.dotPadUses} | Avg: ${avg}s/Q
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button onclick="toggleConceptMode('${c.id}')" style="font-size:0.74rem;font-weight:800;padding:5px 10px;border-radius:8px;background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;">
+                  Switch to ${cs.scaffoldMode ? 'Full Mode' : 'Step-by-Step Mode'}
+                </button>
+                <button onclick="resetConceptMastery('${c.id}')" style="font-size:0.74rem;font-weight:800;padding:5px 10px;border-radius:8px;background:#FFF1F2;color:#BE123C;border:1px solid #FECDD3;">
+                  Reset Concept Mastery
+                </button>
+              </div>
+            </div>`;
+          }).join('')}
+        `;
+      } else if (tab === 'log') {
+        body.innerHTML = state.historyLog.length === 0
+          ? '<p style="text-align:center;padding:24px;color:#64748B;font-weight:700;">No missed answers or hints logged yet!</p>'
+          : state.historyLog.map(item => {
+              const cObj = CONCEPTS.find(x => x.id === item.concept);
+              return `<div style="background:#FFF1F2;border:1px solid #FECDD3;border-radius:14px;padding:10px 14px;margin-bottom:8px;font-size:0.84rem;">
+                <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:800;color:#9F1239;margin-bottom:4px;">
+                  <span>${cObj ? cObj.icon + ' ' + cObj.name : item.concept}</span>
+                  <span>${item.time} ${item.dotUsed ? '• 🔵 Used Dot Pad' : ''}</span>
+                </div>
+                <div style="font-weight:700;color:#1E293B;margin-bottom:3px;">${item.q}</div>
+                <div style="font-weight:800;color:#BE123C;">${item.action}</div>
+              </div>`;
+            }).join('');
+      } else {
+        const sorted = [...CONCEPTS].sort((a, b) => {
+          const sa = state.concepts[a.id], sb = state.concepts[b.id];
+          const scoreA = (sa.scaffoldMode ? 10 : 0) + sa.missed * 2 + sa.hintsUsed + sa.weight - (sa.mastered ? 20 : 0);
+          const scoreB = (sb.scaffoldMode ? 10 : 0) + sb.missed * 2 + sb.hintsUsed + sb.weight - (sb.mastered ? 20 : 0);
+          return scoreB - scoreA;
+        });
+        body.innerHTML = `<p style="font-size:0.82rem;color:#64748B;font-weight:700;margin-bottom:10px;">Sorted automatically so the concepts she needs the most support with appear FIRST:</p>` +
+          sorted.map(c => {
+            const cs = state.concepts[c.id];
+            return `<div style="background:#FFFBEB;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <strong style="color:#78350F;">${c.icon} ${c.name}</strong>
+                <span style="font-size:0.72rem;font-weight:800;color:#92400E;">${cs.mastered ? 'MASTERED 🏆' : (cs.scaffoldMode ? 'Step-by-Step 🧩' : 'Priority Weight: ' + cs.weight)}</span>
+              </div>
+              <p style="font-size:0.86rem;color:#334155;font-weight:600;">${c.handsOn}</p>
+            </div>`;
+          }).join('');
+      }
+    }
+
+    function toggleConceptMode(cId) {
+      state.concepts[cId].scaffoldMode = !state.concepts[cId].scaffoldMode;
+      saveState(true);
+      switchParentTab('mastery');
+    }
+
+    function resetConceptMastery(cId) {
+      const cDef = CONCEPTS.find(x => x.id === cId);
+      state.concepts[cId].independentCorrect = 0;
+      state.concepts[cId].mastered = false;
+      state.concepts[cId].weight = Math.max(4, cDef.initWeight);
+      saveState(true);
+      switchParentTab('mastery');
+    }
+
+    function openResetConfirm() { document.getElementById('confirm-modal').classList.remove('hidden'); }
+    function closeConfirmModal() { document.getElementById('confirm-modal').classList.add('hidden'); }
+    function doFullReset() { localStorage.removeItem(STORE_KEY); location.reload(); }
+
+    // =========================================================================
+    // 11. CONFETTI & INIT
+    // =========================================================================
+    function spawnConfetti(el, count = 18) {
+      const r = el.getBoundingClientRect ? el.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 2, width: 0, height: 0 };
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const cols = ['#FB7185', '#FBBF24', '#34D399', '#38BDF8', '#C084FC', '#F472B6'];
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti';
+        p.style.left = `${cx}px`; p.style.top = `${cy}px`;
+        p.style.background = cols[i % cols.length];
+        const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const d = 55 + Math.random() * 110;
+        p.style.setProperty('--tx', `${Math.cos(a) * d}px`);
+        p.style.setProperty('--ty', `${Math.sin(a) * d - 35}px`);
+        p.style.setProperty('--rot', `${Math.random() * 540 - 270}deg`);
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1150);
+      }
+    }
+
+    window.onload = function () {
+      loadState();
+      renderHome();
+      showView('home');
+    };
+  </script>
+</body>
+</html>
