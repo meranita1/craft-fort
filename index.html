@@ -7,54 +7,54 @@
 
   <!-- iPad / iOS Home Screen Web App Meta Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Nisha's Arcade" />
-  <meta name="theme-color" content="#F5F0FF" />
+  <meta name="theme-color" content="#1B1638" />
 
   <!-- Inline SVG Star Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%238B5CF6'/%3E%3Cpolygon points='32,8 39,24 56,26 43,38 46,55 32,46 18,55 21,38 8,26 25,24' fill='%23FDE047' stroke='%23FFFFFF' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <style>
     :root {
-      --bg-a: #FFF8F4;
-      --bg-b: #F4EEFF;
-      --bg-c: #EBF7FF;
-      --card-bg: rgba(255, 255, 255, 0.94);
-      --ink: #2A1D3D;
-      --muted: #66587D;
+      --sky-top: #141132;
+      --sky-mid: #271E54;
+      --sky-bot: #3A266A;
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --ink: #241938;
+      --muted: #62547A;
       --border: #E8DEF2;
 
-      /* Card 1: Craft Fort Quest (Warm Coral / Cozy Gold) */
+      /* Card 1: Craft Fort Quest */
       --c1-main: #EA580C;
       --c1-soft: #FFF1E6;
       --c1-border: #FDBA74;
       --c1-shadow: #C2410C;
 
-      /* Card 2: Starlight Math Studio (Starry Indigo / Golden Yellow) */
+      /* Card 2: Starlight Math Studio */
       --c2-main: #4F46E5;
       --c2-soft: #EEF2FF;
       --c2-border: #A5B4FC;
       --c2-shadow: #3730A3;
 
-      /* Card 3: Storybook Treehouse (Woodland Emerald / Honey Amber) */
+      /* Card 3: Storybook Treehouse Sanctuary */
       --c3-main: #059669;
       --c3-soft: #ECFDF5;
       --c3-border: #6EE7B7;
       --c3-shadow: #047857;
 
-      /* Card 4: Runway Dress-Up Studio (Rose Pink / Champagne Gold) */
+      /* Card 4: Runway Dress-Up Studio */
       --c4-main: #DB2777;
       --c4-soft: #FDF2F8;
       --c4-border: #F9A8D4;
       --c4-shadow: #9D174D;
 
-      /* Card 5: Melody Keys Piano (Royal Plum / Music Gold) */
+      /* Card 5: Melody Keys: Piano Math Recital */
       --c5-main: #7C3AED;
       --c5-soft: #F5F3FF;
       --c5-border: #C4B5FD;
       --c5-shadow: #5B21B6;
 
-      /* Card 6: Winter Carnival Arcade (Frosty Sky Blue / Carnival Teal / Warm Gold) */
+      /* Card 6: Winter Carnival Arcade */
       --c6-main: #0284C7;
       --c6-soft: #E0F2FE;
       --c6-border: #7DD3FC;
@@ -66,20 +66,20 @@
 
     body {
       font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Quicksand', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: linear-gradient(155deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+      background: linear-gradient(165deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--sky-bot) 100%);
       background-attachment: fixed;
       color: var(--ink);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: max(18px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+      padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
       -webkit-tap-highlight-color: transparent;
       line-height: 1.42;
       overflow-x: hidden;
       position: relative;
     }
 
-    /* Subtle CSS Twinkling Stars Backdrop */
+    /* Subtle Twinkling Twilight Stars Backdrop */
     .starfield {
       position: fixed;
       inset: 0;
@@ -90,17 +90,18 @@
     .twinkle {
       position: absolute;
       border-radius: 50%;
-      background: #F59E0B;
-      opacity: 0.35;
-      animation: starPulse 3.6s ease-in-out infinite alternate;
+      background: #FDE047;
+      opacity: 0.45;
+      pointer-events: none;
+      animation: starPulse 3.4s ease-in-out infinite alternate;
     }
-    .twinkle.sky { background: #38BDF8; }
-    .twinkle.lav { background: #A78BFA; }
-    .twinkle.rose { background: #F472B6; }
+    .twinkle.sky { background: #7DD3FC; }
+    .twinkle.lav { background: #DDD6FE; }
+    .twinkle.rose { background: #F9A8D4; }
 
     @keyframes starPulse {
-      0% { opacity: 0.16; transform: scale(0.75); }
-      100% { opacity: 0.65; transform: scale(1.25); }
+      0% { opacity: 0.18; transform: scale(0.75); }
+      100% { opacity: 0.85; transform: scale(1.25); }
     }
 
     .shell {
@@ -117,13 +118,13 @@
     /* ==================== HEADER BANNER ==================== */
     .arcade-header {
       position: relative;
-      background: linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #0EA5E9 100%);
+      background: linear-gradient(135deg, rgba(236, 72, 153, 0.92) 0%, rgba(139, 92, 246, 0.94) 52%, rgba(14, 165, 233, 0.92) 100%);
       border-radius: 30px;
       padding: 24px 20px;
       text-align: center;
       color: #FFFFFF;
-      border: 4px solid #FFFFFF;
-      box-shadow: 0 14px 36px rgba(139, 92, 246, 0.22);
+      border: 3.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 36px rgba(10, 8, 28, 0.42);
       overflow: hidden;
     }
 
@@ -133,7 +134,7 @@
       letter-spacing: 0.01em;
       line-height: 1.12;
       margin-bottom: 6px;
-      text-shadow: 0 2px 10px rgba(42, 29, 61, 0.2);
+      text-shadow: 0 2px 10px rgba(20, 17, 50, 0.3);
     }
 
     .arcade-sub {
@@ -168,7 +169,6 @@
     }
 
     /* ==================== BALANCED 6-TILE RESPONSIVE GRID ==================== */
-    /* 3 columns x 2 rows (>= 960px), 2 columns x 3 rows (>= 600px), 1 column (< 600px) */
     .worlds-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -181,56 +181,65 @@
       .worlds-grid { grid-template-columns: 1fr; }
     }
 
-    .world-card {
+    /* Native Anchor Game Card */
+    .game-card {
       position: relative;
       display: flex;
       flex-direction: column;
       text-decoration: none;
       color: var(--ink);
       background: var(--card-bg);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       border-radius: 26px;
       padding: 18px;
       border: 3px solid var(--border);
       border-bottom: 7px solid #D8C7E8;
-      box-shadow: 0 10px 26px rgba(42, 29, 61, 0.08);
+      box-shadow: 0 12px 28px rgba(10, 8, 28, 0.34);
       transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease;
       touch-action: manipulation;
       cursor: pointer;
     }
 
-    .world-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 16px 34px rgba(42, 29, 61, 0.14);
+    /* CRITICAL NAVIGATION FIX: Nothing inside a game-card can intercept taps/clicks */
+    .game-card *,
+    .game-card *::before,
+    .game-card *::after,
+    .game-card::before,
+    .game-card::after {
+      pointer-events: none;
     }
-    .world-card:active {
+
+    .game-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(10, 8, 28, 0.46);
+    }
+    .game-card:active {
       transform: translateY(2px) scale(0.99);
     }
-    .world-card:focus-visible {
-      outline: 3px solid #8B5CF6;
+    .game-card:focus-visible {
+      outline: 3.5px solid #FDE047;
       outline-offset: 3px;
     }
 
-    /* Per-World Themes */
-    .card-fort  { border-color: var(--c1-border); border-bottom-color: var(--c1-main); }
-    .card-math  { border-color: var(--c2-border); border-bottom-color: var(--c2-main); }
-    .card-tree  { border-color: var(--c3-border); border-bottom-color: var(--c3-main); }
-    .card-doll  { border-color: var(--c4-border); border-bottom-color: var(--c4-main); }
-    .card-piano { border-color: var(--c5-border); border-bottom-color: var(--c5-main); }
+    /* Per-World Accent Borders */
+    .card-fort   { border-color: var(--c1-border); border-bottom-color: var(--c1-main); }
+    .card-math   { border-color: var(--c2-border); border-bottom-color: var(--c2-main); }
+    .card-tree   { border-color: var(--c3-border); border-bottom-color: var(--c3-main); }
+    .card-doll   { border-color: var(--c4-border); border-bottom-color: var(--c4-main); }
+    .card-piano  { border-color: var(--c5-border); border-bottom-color: var(--c5-main); }
     .card-winter {
       border-color: var(--c6-border);
       border-bottom-color: var(--c6-main);
-      background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, #F0F9FF 100%);
-      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.45), 0 12px 30px rgba(2, 132, 199, 0.18);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.99) 0%, #EFF8FF 100%);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.65), 0 14px 34px rgba(2, 132, 199, 0.38);
     }
 
-    /* Shimmering NEW Badge for Card 6 */
+    /* Floating NEW Ribbon (pointer-events: none enforced) */
     .new-ribbon {
       position: absolute;
       top: -13px;
       right: 16px;
       z-index: 5;
+      pointer-events: none;
       background: linear-gradient(90deg, #0284C7, #14B8A6, #F59E0B, #0284C7);
       background-size: 220% 100%;
       color: #FFFFFF;
@@ -240,7 +249,7 @@
       padding: 5px 13px;
       border-radius: 999px;
       border: 2.5px solid #FFFFFF;
-      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35);
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.4);
       animation: ribbonShimmer 3.4s linear infinite, gentleFloat 2.6s ease-in-out infinite;
     }
     @keyframes ribbonShimmer {
@@ -259,7 +268,7 @@
       border-radius: 18px;
       overflow: hidden;
       margin-bottom: 13px;
-      border: 2px solid rgba(42, 29, 61, 0.08);
+      border: 2px solid rgba(36, 25, 56, 0.08);
     }
     .card-art svg {
       width: 100%;
@@ -267,7 +276,7 @@
       display: block;
     }
 
-    /* Tags */
+    /* Subject Tags */
     .tag-row {
       display: flex;
       align-items: center;
@@ -356,8 +365,8 @@
     .card-piano  .mini-fill { background: linear-gradient(90deg, #A78BFA, #7C3AED); }
     .card-winter .mini-fill { background: linear-gradient(90deg, #38BDF8, #14B8A6, #F59E0B); }
 
-    /* Play CTA Bar */
-    .cta-btn {
+    /* Non-Button Span Play Pill */
+    .play-pill {
       width: 100%;
       min-height: 46px;
       border-radius: 16px;
@@ -370,13 +379,13 @@
       color: #FFFFFF;
       transition: filter 0.15s ease;
     }
-    .card-fort   .cta-btn { background: linear-gradient(135deg, #FB923C, #EA580C); box-shadow: 0 4px 0 var(--c1-shadow); }
-    .card-math   .cta-btn { background: linear-gradient(135deg, #6366F1, #4F46E5); box-shadow: 0 4px 0 var(--c2-shadow); }
-    .card-tree   .cta-btn { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 0 var(--c3-shadow); }
-    .card-doll   .cta-btn { background: linear-gradient(135deg, #F472B6, #DB2777); box-shadow: 0 4px 0 var(--c4-shadow); }
-    .card-piano  .cta-btn { background: linear-gradient(135deg, #A855F7, #7C3AED); box-shadow: 0 4px 0 var(--c5-shadow); }
-    .card-winter .cta-btn { background: linear-gradient(135deg, #0EA5E9, #14B8A6); box-shadow: 0 4px 0 var(--c6-shadow); }
-    .world-card:hover .cta-btn { filter: brightness(1.06); }
+    .card-fort   .play-pill { background: linear-gradient(135deg, #FB923C, #EA580C); box-shadow: 0 4px 0 var(--c1-shadow); }
+    .card-math   .play-pill { background: linear-gradient(135deg, #6366F1, #4F46E5); box-shadow: 0 4px 0 var(--c2-shadow); }
+    .card-tree   .play-pill { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 0 var(--c3-shadow); }
+    .card-doll   .play-pill { background: linear-gradient(135deg, #F472B6, #DB2777); box-shadow: 0 4px 0 var(--c4-shadow); }
+    .card-piano  .play-pill { background: linear-gradient(135deg, #A855F7, #7C3AED); box-shadow: 0 4px 0 var(--c5-shadow); }
+    .card-winter .play-pill { background: linear-gradient(135deg, #0EA5E9, #14B8A6); box-shadow: 0 4px 0 var(--c6-shadow); }
+    .game-card:hover .play-pill { filter: brightness(1.07); }
 
     /* ==================== FOOTER & TOAST ==================== */
     .arcade-footer {
@@ -385,8 +394,8 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      background: rgba(255, 255, 255, 0.85);
-      border: 2px solid var(--border);
+      background: rgba(255, 255, 255, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.8);
       border-radius: 18px;
       padding: 12px 16px;
       font-size: 0.82rem;
@@ -427,7 +436,7 @@
       font-weight: 800;
       font-size: 0.86rem;
       border: 2.5px solid #FFFFFF;
-      box-shadow: 0 10px 26px rgba(42, 29, 61, 0.28);
+      box-shadow: 0 10px 26px rgba(10, 8, 28, 0.35);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.22s ease, transform 0.22s ease;
@@ -436,22 +445,22 @@
 
     @media (prefers-reduced-motion: reduce) {
       .new-ribbon, .twinkle { animation: none; }
-      .world-card, .cta-btn, .mini-fill { transition: none !important; }
+      .game-card, .play-pill, .mini-fill { transition: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Subtle Twinkling Stars Backdrop -->
+  <!-- Subtle Twinkling Twilight Stars Backdrop -->
   <div class="starfield" aria-hidden="true">
-    <span class="twinkle" style="top:8%;left:9%;width:7px;height:7px;animation-delay:0s;"></span>
-    <span class="twinkle sky" style="top:16%;left:84%;width:9px;height:9px;animation-delay:0.8s;"></span>
-    <span class="twinkle lav" style="top:32%;left:4%;width:8px;height:8px;animation-delay:1.4s;"></span>
-    <span class="twinkle rose" style="top:44%;left:93%;width:7px;height:7px;animation-delay:0.5s;"></span>
-    <span class="twinkle" style="top:64%;left:7%;width:9px;height:9px;animation-delay:1.9s;"></span>
-    <span class="twinkle sky" style="top:76%;left:90%;width:8px;height:8px;animation-delay:1.1s;"></span>
-    <span class="twinkle lav" style="top:88%;left:22%;width:6px;height:6px;animation-delay:2.2s;"></span>
-    <span class="twinkle rose" style="top:12%;left:48%;width:6px;height:6px;animation-delay:1.6s;"></span>
+    <span class="twinkle" style="top:7%;left:8%;width:6px;height:6px;animation-delay:0s;"></span>
+    <span class="twinkle sky" style="top:14%;left:86%;width:8px;height:8px;animation-delay:0.8s;"></span>
+    <span class="twinkle lav" style="top:31%;left:4%;width:7px;height:7px;animation-delay:1.4s;"></span>
+    <span class="twinkle rose" style="top:46%;left:94%;width:6px;height:6px;animation-delay:0.5s;"></span>
+    <span class="twinkle" style="top:66%;left:6%;width:8px;height:8px;animation-delay:1.9s;"></span>
+    <span class="twinkle sky" style="top:78%;left:91%;width:7px;height:7px;animation-delay:1.1s;"></span>
+    <span class="twinkle lav" style="top:90%;left:20%;width:5px;height:5px;animation-delay:2.2s;"></span>
+    <span class="twinkle rose" style="top:11%;left:49%;width:5px;height:5px;animation-delay:1.6s;"></span>
   </div>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -460,19 +469,19 @@
 
     <!-- ==================== HEADER BANNER ==================== -->
     <header class="arcade-header">
-      <h1 class="arcade-title">✨ Nisha's Study Arcade</h1>
-      <p class="arcade-sub">6 Magical Learning Worlds • Pick an Adventure!</p>
-      <div class="status-strip" aria-label="Arcade Status">
+      <h1 class="arcade-title">✨ Nisha's Study Arcade ✨</h1>
+      <p class="arcade-sub">Pick a world to play, practice &amp; earn rewards!</p>
+      <div class="status-strip" aria-label="Arcade Progress Summary">
         <div class="status-pill">🌟 6 Worlds Live</div>
         <div class="status-pill" id="sum-dynamic">Tap any world to begin!</div>
       </div>
     </header>
 
-    <!-- ==================== 6 LEARNING WORLD CARDS ==================== -->
+    <!-- ==================== 6 NATIVE ANCHOR GAME CARDS ==================== -->
     <section class="worlds-grid" aria-label="Nisha's 6 Study Worlds">
 
       <!-- CARD 1: CRAFT FORT QUEST! -->
-      <a class="world-card card-fort" href="./craft_fort_quest.html">
+      <a class="game-card card-fort" href="./craft_fort_quest.html">
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#FFF7ED"/>
@@ -481,10 +490,8 @@
             <circle cx="192" cy="46" r="6" fill="#38BDF8"/><circle cx="254" cy="38" r="6" fill="#FDE047"/>
             <polygon points="160,40 52,154 268,154" fill="#FB923C" stroke="#C2410C" stroke-width="3.5" stroke-linejoin="round"/>
             <polygon points="160,40 118,154 202,154" fill="#FEF3C7" stroke="#C2410C" stroke-width="3"/>
-            <!-- Cushions -->
             <rect x="128" y="128" width="34" height="22" rx="8" fill="#F472B6" stroke="#BE185D" stroke-width="2"/>
             <rect x="158" y="132" width="34" height="18" rx="7" fill="#34D399" stroke="#047857" stroke-width="2"/>
-            <!-- Craft Scissors & Stars -->
             <circle cx="44" cy="138" r="7" fill="none" stroke="#EA580C" stroke-width="3"/>
             <circle cx="58" cy="144" r="7" fill="none" stroke="#EA580C" stroke-width="3"/>
             <line x1="50" y1="133" x2="72" y2="118" stroke="#64748B" stroke-width="3" stroke-linecap="round"/>
@@ -493,69 +500,62 @@
           </svg>
         </div>
         <div class="tag-row">
-          <span class="subject-tag">ELA &amp; Grammar</span>
-          <span class="subject-tag">Fort Builder</span>
+          <span class="subject-tag">ELA</span>
+          <span class="subject-tag">Math</span>
+          <span class="subject-tag">Craft World</span>
         </div>
         <h2 class="card-title">Craft Fort Quest!</h2>
-        <p class="card-desc">Build your dream craft fort by solving reading, grammar &amp; story quests!</p>
+        <p class="card-desc">Build your cozy blanket craft fort by solving reading &amp; math quests!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-fort">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-fort">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-fort"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
       <!-- CARD 2: STARLIGHT MATH STUDIO -->
-      <a class="world-card card-math" href="./starlight_math_studio.html">
+      <a class="game-card card-math" href="./starlight_math_studio.html">
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#1E1B4B"/>
-            <!-- Crescent Moon & Stars -->
             <path d="M56 32 A22 22 0 1 0 78 66 A17 17 0 1 1 56 32 Z" fill="#FDE047"/>
             <circle cx="118" cy="28" r="3" fill="#FEF08A"/><circle cx="212" cy="26" r="3.5" fill="#A5B4FC"/>
             <circle cx="276" cy="44" r="3" fill="#FDE047"/><circle cx="164" cy="48" r="2.5" fill="#F9A8D4"/>
-            <!-- Glowing Math Symbols -->
-            <text x="234" y="76" font-size="30" font-weight="900" fill="#FDE047">×</text>
-            <text x="268" y="106" font-size="30" font-weight="900" fill="#38BDF8">÷</text>
-            <!-- Observatory Telescope -->
-            <line x1="156" y1="112" x2="132" y2="164" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
-            <line x1="156" y1="112" x2="180" y2="164" stroke="#94A3B8" stroke-width="5" stroke-linecap="round"/>
-            <g transform="rotate(-24 156 106)">
-              <rect x="96" y="94" width="116" height="22" rx="8" fill="#818CF8" stroke="#E0E7FF" stroke-width="2.5"/>
-              <rect x="206" y="91" width="14" height="28" rx="4" fill="#FBBF24"/>
-            </g>
+            <text x="230" y="76" font-size="30" font-weight="900" fill="#FDE047">×</text>
+            <text x="266" y="106" font-size="30" font-weight="900" fill="#38BDF8">÷</text>
+            <!-- Magic Star Wand -->
+            <line x1="94" y1="152" x2="178" y2="86" stroke="#C4B5FD" stroke-width="6" stroke-linecap="round"/>
+            <polygon points="184,64 191,80 208,82 195,93 199,110 184,101 169,110 173,93 160,82 177,80" fill="#FDE047" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
           </svg>
         </div>
         <div class="tag-row">
-          <span class="subject-tag">Math Studio</span>
-          <span class="subject-tag">Star Rewards</span>
+          <span class="subject-tag">Multiplication</span>
+          <span class="subject-tag">Division</span>
+          <span class="subject-tag">Fluency</span>
         </div>
         <h2 class="card-title">Starlight Math Studio</h2>
         <p class="card-desc">Explore starry math stations and collect glowing constellation rewards!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-math">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-math">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-math"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
       <!-- CARD 3: STORYBOOK TREEHOUSE SANCTUARY -->
-      <a class="world-card card-tree" href="./storybook_treehouse.html">
+      <a class="game-card card-tree" href="./storybook_treehouse.html">
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#E0F2FE"/>
             <ellipse cx="160" cy="176" rx="172" ry="38" fill="#4ADE80"/>
-            <!-- Oak Tree & Treehouse -->
             <rect x="138" y="96" width="44" height="68" fill="#8D5B3E" stroke="#6B4226" stroke-width="3"/>
             <circle cx="102" cy="64" r="42" fill="#10B981"/><circle cx="160" cy="48" r="48" fill="#059669"/><circle cx="218" cy="64" r="42" fill="#10B981"/>
             <rect x="116" y="66" width="88" height="52" rx="6" fill="#D4A373" stroke="#7C4D2B" stroke-width="3"/>
             <polygon points="106,68 160,34 214,68" fill="#B45309" stroke="#78350F" stroke-width="3" stroke-linejoin="round"/>
             <circle cx="142" cy="92" r="10" fill="#FEF08A" stroke="#7C4D2B" stroke-width="2.5"/>
             <circle cx="178" cy="92" r="10" fill="#FEF08A" stroke="#7C4D2B" stroke-width="2.5"/>
-            <!-- Hanging Lantern -->
             <line x1="216" y1="88" x2="216" y2="104" stroke="#78350F" stroke-width="2"/>
             <rect x="208" y="104" width="16" height="20" rx="5" fill="#FDE047" stroke="#D97706" stroke-width="2"/>
-            <!-- Friendly Owl & Open Book -->
             <ellipse cx="66" cy="134" rx="14" ry="16" fill="#D4A373" stroke="#78350F" stroke-width="2"/>
             <circle cx="61" cy="129" r="4" fill="#FFF"/><circle cx="71" cy="129" r="4" fill="#FFF"/>
             <circle cx="61" cy="129" r="1.8" fill="#1E293B"/><circle cx="71" cy="129" r="1.8" fill="#1E293B"/>
@@ -563,48 +563,47 @@
           </svg>
         </div>
         <div class="tag-row">
-          <span class="subject-tag">Reading &amp; History</span>
-          <span class="subject-tag">Treehouse Pets</span>
+          <span class="subject-tag">Reading</span>
+          <span class="subject-tag">Grammar</span>
+          <span class="subject-tag">Social Studies</span>
         </div>
         <h2 class="card-title">Storybook Treehouse Sanctuary</h2>
         <p class="card-desc">Unlock woodland pets and bakery treats through stories &amp; history clues!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-tree">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-tree">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-tree"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
       <!-- CARD 4: RUNWAY DRESS-UP STUDIO -->
-      <a class="world-card card-doll" href="./doll_runway_studio.html">
+      <a class="game-card card-doll" href="./doll_runway_studio.html">
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#FDF2F8"/>
             <polygon points="56,0 130,180 190,180 264,0" fill="#FCE7F3" opacity="0.88"/>
             <polygon points="108,136 212,136 264,180 56,180" fill="#EC4899"/>
-            <!-- Sparkling Crown -->
             <path d="M138 42 L144 22 L154 33 L160 16 L166 33 L176 22 L182 42 Z" fill="#FDE047" stroke="#D97706" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- Couture Gown -->
             <path d="M144 54 L176 54 L170 86 L206 154 Q160 166 114 154 L150 86 Z" fill="#EC4899" stroke="#BE185D" stroke-width="3" stroke-linejoin="round"/>
             <polygon points="160,104 164,113 174,113 166,119 169,128 160,122 151,128 154,119 146,113 156,113" fill="#FEF08A"/>
             <circle cx="76" cy="64" r="5" fill="#FBBF24"/><circle cx="244" cy="70" r="6" fill="#A855F7"/>
           </svg>
         </div>
         <div class="tag-row">
-          <span class="subject-tag">Tiered Mix</span>
-          <span class="subject-tag">Fashion Doll</span>
+          <span class="subject-tag">Tiered Challenge</span>
+          <span class="subject-tag">ELA &amp; Math</span>
         </div>
         <h2 class="card-title">Runway Dress-Up Studio</h2>
         <p class="card-desc">Level up through 3 couture tiers to unlock runway outfits &amp; stage props!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-doll">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-doll">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-doll"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
       <!-- CARD 5: MELODY KEYS: PIANO MATH RECITAL -->
-      <a class="world-card card-piano" href="./melody_piano_studio.html">
+      <a class="game-card card-piano" href="./melody_piano_studio.html">
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#F5F3FF"/>
@@ -612,14 +611,12 @@
               <line x1="16" y1="30" x2="304" y2="30"/><line x1="16" y1="42" x2="304" y2="42"/>
               <line x1="16" y1="54" x2="304" y2="54"/><line x1="16" y1="66" x2="304" y2="66"/>
             </g>
-            <!-- Floating Colorful Music Notes (C-D-E-F-G) -->
             <text x="30" y="64" font-size="42" fill="#7C3AED" font-family="serif">𝄞</text>
             <circle cx="104" cy="58" r="10" fill="#EF4444"/><text x="104" y="62" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">C</text>
             <circle cx="146" cy="50" r="10" fill="#F97316"/><text x="146" y="54" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">D</text>
             <circle cx="188" cy="42" r="10" fill="#EAB308"/><text x="188" y="46" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">E</text>
             <circle cx="230" cy="36" r="10" fill="#10B981"/><text x="230" y="40" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">F</text>
             <circle cx="272" cy="44" r="10" fill="#0EA5E9"/><text x="272" y="48" text-anchor="middle" fill="#FFF" font-size="11" font-weight="900">G</text>
-            <!-- Piano Keyboard -->
             <rect x="34" y="88" width="252" height="78" rx="12" fill="#2E1F3A"/>
             <g fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5">
               <rect x="44" y="96" width="29" height="62" rx="4"/><rect x="77" y="96" width="29" height="62" rx="4"/>
@@ -635,47 +632,48 @@
           </svg>
         </div>
         <div class="tag-row">
-          <span class="subject-tag">× &amp; ÷ Math</span>
+          <span class="subject-tag">Math Ladder</span>
           <span class="subject-tag">Playable Piano</span>
         </div>
         <h2 class="card-title">Melody Keys: Piano Math Recital</h2>
         <p class="card-desc">Climb musical math ladders to unlock real sheet music &amp; play songs on piano!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-piano">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-piano">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-piano"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
       <!-- CARD 6: WINTER CARNIVAL ARCADE: MATH SPRINT (FEATURED NEW!) -->
-      <a class="world-card card-winter" href="./winter_carnival_sprint.html">
-        <div class="new-ribbon">❄️ NEW! • WINTER SPRINT</div>
+      <a class="game-card card-winter" href="./winter_carnival_sprint.html">
+        <span class="new-ribbon">❄️ NEW! • WINTER SPRINT</span>
         <div class="card-art" aria-hidden="true">
           <svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg">
             <rect width="320" height="180" fill="#0F1B38"/>
+            <!-- Twinkling Gold Carnival Lights -->
+            <path d="M10 24 Q160 52 310 24" fill="none" stroke="#FDE047" stroke-width="2" opacity="0.6"/>
+            <circle cx="52" cy="31" r="4.5" fill="#FDE047"/><circle cx="106" cy="37" r="4.5" fill="#FB7185"/>
+            <circle cx="160" cy="40" r="4.5" fill="#38BDF8"/><circle cx="214" cy="37" r="4.5" fill="#34D399"/>
+            <circle cx="268" cy="31" r="4.5" fill="#FDE047"/>
             <!-- Snowy Ground -->
-            <ellipse cx="160" cy="178" rx="180" ry="26" fill="#E0F2FE"/>
-            <!-- Snowy Ferris Wheel -->
-            <circle cx="160" cy="92" r="52" fill="none" stroke="#7DD3FC" stroke-width="3.5"/>
-            <circle cx="160" cy="92" r="24" fill="none" stroke="#FDE047" stroke-width="2" stroke-dasharray="4 4"/>
-            <g stroke="#BAE6FD" stroke-width="2">
-              <line x1="160" y1="40" x2="160" y2="144"/><line x1="108" y1="92" x2="212" y2="92"/>
-              <line x1="123" y1="55" x2="197" y2="129"/><line x1="197" y1="55" x2="123" y2="129"/>
-            </g>
-            <!-- Wheel Support Legs -->
-            <line x1="160" y1="92" x2="132" y2="162" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
-            <line x1="160" y1="92" x2="188" y2="162" stroke="#F59E0B" stroke-width="4.5" stroke-linecap="round"/>
-            <!-- Gondolas -->
-            <circle cx="160" cy="40" r="7" fill="#F43F5E"/><circle cx="212" cy="92" r="7" fill="#10B981"/>
-            <circle cx="108" cy="92" r="7" fill="#FBBF24"/><circle cx="197" cy="55" r="7" fill="#A855F7"/>
-            <circle cx="123" cy="55" r="7" fill="#38BDF8"/>
-            <!-- Arcade Ticket & × ÷ Badges -->
-            <rect x="24" y="114" width="54" height="30" rx="6" fill="#FBBF24" stroke="#FFF" stroke-width="2"/>
-            <text x="51" y="135" text-anchor="middle" font-size="16" font-weight="900" fill="#3B1D06">× ÷</text>
-            <!-- Glowing Snowflakes -->
-            <text x="262" y="54" font-size="22" fill="#BAE6FD">❄</text>
-            <text x="48" y="58" font-size="18" fill="#FDE047">✨</text>
-            <text x="256" y="138" font-size="22" fill="#38BDF8">❄</text>
+            <ellipse cx="160" cy="178" rx="180" ry="24" fill="#E0F2FE"/>
+            <!-- Festive Snowy Carnival Booth -->
+            <rect x="92" y="78" width="136" height="84" rx="8" fill="#FFFDF8" stroke="#0284C7" stroke-width="3"/>
+            <rect x="106" y="92" width="108" height="44" rx="6" fill="#0F1B38"/>
+            <text x="160" y="122" text-anchor="middle" font-size="24" font-weight="900" fill="#FDE047">× &amp; ÷</text>
+            <!-- Striped Awning -->
+            <path d="M82 78 L96 52 H224 L238 78 Z" fill="#F43F5E" stroke="#BE123C" stroke-width="2.5"/>
+            <rect x="114" y="52" width="22" height="26" fill="#FFFFFF"/>
+            <rect x="160" y="52" width="22" height="26" fill="#FFFFFF"/>
+            <rect x="202" y="52" width="18" height="26" fill="#FFFFFF"/>
+            <!-- Cocoa Mug on Left -->
+            <rect x="28" y="124" width="28" height="28" rx="6" fill="#F59E0B" stroke="#FFF" stroke-width="2"/>
+            <path d="M56 130 h6 a5 5 0 0 1 0 12 h-6" fill="none" stroke="#F59E0B" stroke-width="3"/>
+            <path d="M36 118 q2-5 0-9 M46 118 q2-5 0-9" stroke="#BAE6FD" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <!-- Snowflakes -->
+            <text x="266" y="76" font-size="22" fill="#BAE6FD">❄</text>
+            <text x="38" y="82" font-size="18" fill="#7DD3FC">❄</text>
+            <text x="262" y="142" font-size="20" fill="#38BDF8">❄</text>
           </svg>
         </div>
         <div class="tag-row">
@@ -683,12 +681,12 @@
           <span class="subject-tag">6 Mini-Games</span>
         </div>
         <h2 class="card-title">Winter Carnival Arcade: Math Sprint</h2>
-        <p class="card-desc">Fast 5-minute × and ÷ sprints — beat your time to unlock 6 playable mini-games!</p>
+        <p class="card-desc">Fast 5-minute × and ÷ sprints — beat your time to unlock 6 mini-games!</p>
         <div class="progress-block">
-          <div class="progress-pill" id="pill-winter">✨ Ready to Play!</div>
+          <div class="progress-pill" id="pill-winter">Ready to Play!</div>
           <div class="mini-bar"><div class="mini-fill" id="bar-winter"></div></div>
         </div>
-        <div class="cta-btn">Play Now →</div>
+        <span class="play-pill">Play Now →</span>
       </a>
 
     </section>
@@ -715,8 +713,8 @@
       }
 
       /**
-       * Safely finds a saved JSON object in localStorage matching an exact key first,
-       * then falling back to scanning keys containing any of the given substrings.
+       * Safely reads JSON from localStorage with an exact key first,
+       * then falls back to scanning keys matching any keyword substring.
        */
       function findSavedData(exactKey, fallbackKeywords) {
         try {
@@ -811,7 +809,7 @@
           else if (fMaster > 0) setCardProgress('pill-fort', 'bar-fort', '⭐ ' + fMaster + ' Quests Mastered', (fMaster / 6) * 100, 'save');
           else setCardProgress('pill-fort', 'bar-fort', '⭐ Progress Saved', 20, 'save');
         } else {
-          setCardProgress('pill-fort', 'bar-fort', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-fort', 'bar-fort', 'Ready to Play!', 0, '');
         }
 
         // 2. Starlight Math Studio
@@ -825,7 +823,7 @@
           else if (mMaster > 0) setCardProgress('pill-math', 'bar-math', '⭐ ' + mMaster + ' Stations Mastered', (mMaster / 6) * 100, 'save');
           else setCardProgress('pill-math', 'bar-math', '⭐ Progress Saved', 20, 'save');
         } else {
-          setCardProgress('pill-math', 'bar-math', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-math', 'bar-math', 'Ready to Play!', 0, '');
         }
 
         // 3. Storybook Treehouse Sanctuary (7 stations = 14 concepts)
@@ -844,7 +842,7 @@
             setCardProgress('pill-tree', 'bar-tree', '⭐ Progress Saved', 15, 'save');
           }
         } else {
-          setCardProgress('pill-tree', 'bar-tree', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-tree', 'bar-tree', 'Ready to Play!', 0, '');
         }
 
         // 4. Runway Dress-Up Studio
@@ -862,7 +860,7 @@
             setCardProgress('pill-doll', 'bar-doll', '⭐ Progress Saved', 15, 'save');
           }
         } else {
-          setCardProgress('pill-doll', 'bar-doll', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-doll', 'bar-doll', 'Ready to Play!', 0, '');
         }
 
         // 5. Melody Keys: Piano Math Recital (6 categories + 1 bonus = 7 songs)
@@ -880,11 +878,11 @@
             setCardProgress('pill-piano', 'bar-piano', '⭐ Progress Saved', 15, 'save');
           }
         } else {
-          setCardProgress('pill-piano', 'bar-piano', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-piano', 'bar-piano', 'Ready to Play!', 0, '');
         }
 
-        // 6. Winter Carnival Arcade: Math Sprint (6 sprints + up to 18 medals)
-        var winterData = findSavedData('winter_carnival_sprint_v1', ['winter_carnival', 'carnival_sprint']);
+        // 6. Winter Carnival Arcade: Math Sprint (defensive scan for winter / carnival)
+        var winterData = findSavedData('winter_carnival_sprint_v1', ['winter', 'carnival']);
         if (winterData) {
           worldsStarted++;
           var wCleared = firstCount(winterData, ['sprints', 'completed', 'mastered']);
@@ -907,7 +905,7 @@
             setCardProgress('pill-winter', 'bar-winter', '❄️ Progress Saved', 15, 'save');
           }
         } else {
-          setCardProgress('pill-winter', 'bar-winter', '✨ Ready to Play!', 0, '');
+          setCardProgress('pill-winter', 'bar-winter', 'Ready to Play!', 0, '');
         }
 
         // Update Header Dynamic Summary Pill
